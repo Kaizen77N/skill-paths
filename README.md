@@ -1,19 +1,20 @@
-# Skill Paths app: Today screen (pilot)
+# Skill Paths app
 
-The first screen only, built from `../discovery/Decisions.md`. It is plain HTML, CSS and JS with no dependencies and no network calls.
+Plain HTML, CSS and JS with no dependencies and no network calls, built from `../discovery/Decisions.md`. Live at https://kaizen77n.github.io/skill-paths/ (GitHub Pages).
 
-- `index.html`: the Today screen, path rules, logging sheet, feedback (synthesized sound, particles, haptics), and backup export/import
-- `manifest.webmanifest`, `icon.svg`, `sw.js`: what makes it an installable, offline-capable web app
+- `index.html`: the whole app: the constellation home, path panels, logging sheet, results history, path rules, feedback (synthesized sound, particles, haptics), and backup export/import
+- `manifest.webmanifest`, `icon-*.png`, `icon.svg`, `sw.js`: what makes it an installable, offline-capable web app (`icon-*.png` are made by `../tools/make_icon.py`)
 
 Data lives in the browser's localStorage on each device. Use the ••• menu to export or import a backup file to move it between iPhone and Mac.
 
-## Tested (2026-12-06, in-app browser, 390×844 and 1280×800)
-Pull-up and handstand flows from the first log up to Goal completed; one mastery goal per attempt, including a clean attempt confirmed by video later; the pending-video lock-in; Undo; personal-best detection; reload persistence; backup export, re-import and bad-file rejection; mute; desktop two-column layout and the centered logging dialog.
+## Screens
+1. **Today** (2026-12-06): two path cards for pull-up and handstand. These now open as panels from the constellation.
+2. **Constellation home** (2026-12-06): every path around a central "You" node, in five sectors (Strength, Bodyweight, Mobility, Rehab, Explosive). Drag to pan, pinch or wheel to zoom, tap a path to open its panel. Pull-up and handstand are live; the other 31 paths are the coach's draft, shown as not started or locked with their gate. Below the tree are the Kaizen mark (lit by any real progress today, with a 7-day row and no streaks) and the next-steps strip (quick wins plus the next milestone).
 
-Added 2026-12-06 after the first iPhone test: PNG app icons (`icon-180/192/512.png`, made by `../tools/make_icon.py`), a visible press state and a light haptic on every button, and a results history (tap the last-result line) where any result can be removed.
+## Tested in the in-app browser (390×844 and 1280×800)
+Pull-up and handstand flows up to Goal completed; one mastery goal per attempt; pending-video lock-in; Undo (it also takes back the Kaizen mark); personal bests; reload persistence; backup export and import; mute; press states; results history with removal. Constellation: 33 paths and 169 nodes render; a real tap opens the right panel; a real drag pans; zoom and recenter work; locked paths explain what opens them; logging from the panel and from the strip both work.
 
 ## Not yet verified
-- On a real iPhone: sound, the haptic fallback, safe areas, Add to Home Screen.
+- On a real iPhone: pinch-zoom feel, haptics, safe areas.
 - Reduced-motion emulation. The code paths exist but were not emulated.
 - Screens smaller than 390×844, e.g. iPhone SE.
-- The service worker and the home-screen install both need the app served over HTTPS. Hosting has not been set up or approved.

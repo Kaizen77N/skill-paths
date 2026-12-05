@@ -219,6 +219,87 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   .last{margin-top:4px}
   button.last{min-height:40px}
 }
+/* ---------- constellation home ---------- */
+.app{height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(var(--safe-b) + 12px)}
+.home{flex:1;min-height:0;display:flex;flex-direction:column}
+.kaizen{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);margin-bottom:10px}
+.kz-ico{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#232838;color:var(--faint);transition:all .4s var(--ease)}
+.kaizen.lit .kz-ico{background:linear-gradient(180deg,#ff6a5e,#c4142d);color:#fff;box-shadow:0 0 18px rgba(255,77,94,.55)}
+.kz-t{flex:1;min-width:0;font-size:14px;font-weight:750;line-height:1.2}
+.kz-t small{display:block;color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kz-days{display:flex;gap:4px}
+.kz-day{width:16px;text-align:center;font-size:10px;color:var(--faint);font-weight:700}
+.kz-day i{display:block;width:10px;height:10px;margin:0 auto 3px;border-radius:50%;background:#2a3042}
+.kz-day.on i{background:#ff4d5e;box-shadow:0 0 8px #ff4d5e}
+.kz-day.today{color:var(--text)}
+.kaizen.pulse{animation:kpulse 1.2s var(--ease)}
+@keyframes kpulse{30%{box-shadow:0 0 0 3px #ff4d5e,0 0 40px -4px #ff4d5e}}
+.sky{position:relative;flex:1;min-height:280px;border-radius:24px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(55% 50% at 50% 50%,#22162c 0%,#11131d 62%,#0b0d12 100%)}
+.sky.glow{animation:skyglow 1.1s var(--ease)}
+@keyframes skyglow{35%{box-shadow:inset 0 0 80px -10px rgba(255,209,102,.35)}}
+.stars{position:absolute;inset:-40%;pointer-events:none;will-change:transform}
+#stars1{opacity:.55;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(1.4px 1.4px at 150px 60px,#fff,transparent);background-size:180px 180px}
+#stars2{opacity:.5;background-image:radial-gradient(1.6px 1.6px at 40px 60px,#ffd2a8,transparent),radial-gradient(2px 2px at 130px 150px,#a8d8ff,transparent);background-size:240px 240px}
+#tree{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#tree:active{cursor:grabbing}
+.ring{fill:none;stroke:rgba(255,255,255,.06);stroke-width:1}
+.sp{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.32}
+.sp-lock{stroke:#5d6478!important;stroke-dasharray:3 4;opacity:.55}
+.sp-lit{fill:none;stroke-width:3.4;stroke-linecap:round}
+.path{outline:none}
+.path:focus-visible .sp{opacity:1;stroke-width:4}
+.node .pulse{fill:none;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:npulse 1.8s ease-out infinite}
+@keyframes npulse{0%{transform:scale(.55);opacity:.95}100%{transform:scale(1.9);opacity:0}}
+.node.pop>*{transform-box:fill-box;transform-origin:center;animation:npop .8s var(--spring)}
+@keyframes npop{0%{transform:scale(.4)}55%{transform:scale(2)}100%{transform:scale(1)}}
+.sec-lbl{font:800 16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;paint-order:stroke;stroke:#0b0d12;stroke-width:4px}
+.p-lbl{font:600 8px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;fill:#c9cfdd;opacity:0;transition:opacity .3s;paint-order:stroke;stroke:#0b0d12;stroke-width:3px;pointer-events:none}
+.p-lbl.live{opacity:.95;font-size:10px;font-weight:800;fill:#fff}
+#tree.zoomed .p-lbl{opacity:.9}
+.core-halo{fill:none;stroke:rgba(255,77,94,.35);stroke-width:2}
+.core.lit .core-halo{stroke:#ffd166;filter:url(#glow);animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{stroke-opacity:.35}}
+.core-t{font:900 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.core-s{font:800 7px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;fill:#ffd9d9;text-anchor:middle;letter-spacing:.25em;text-transform:uppercase}
+.core{transform-box:fill-box;transform-origin:center}
+.core.boom{animation:boom .9s var(--spring)}
+@keyframes boom{40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.sky.intro .path{transform-box:view-box;transform-origin:center;animation:grow 1s var(--ease) both;animation-delay:var(--d)}
+@keyframes grow{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:none}}
+.recenter{position:absolute;right:10px;bottom:10px;background:rgba(17,20,28,.8)}
+.zoom-hint{position:absolute;left:14px;bottom:14px;font-size:12px;color:var(--faint);pointer-events:none}
+.strip{margin-top:10px}
+.strip-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:800;margin:0 2px 6px}
+.strip-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+.strip-row::-webkit-scrollbar{display:none}
+.sug{--accent:var(--pu);position:relative;flex:0 0 70%;max-width:280px;scroll-snap-align:start;padding:11px 12px 10px 14px;border-radius:18px;
+  background:linear-gradient(180deg,var(--card-hi),var(--card));border:1px solid var(--line);display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.sug::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.sug .k{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.sug .t{font-size:16px;font-weight:800;line-height:1.25}
+.sug .s{font-size:12.5px;color:var(--muted)}
+.sug-btn{margin-top:auto;min-height:44px;border:0;border-radius:12px;background:var(--accent);color:#0b0d12;font-weight:850;font-size:15px;
+  transition:transform .25s var(--spring),filter .2s}
+.sug .s+.sug-btn{margin-top:8px}
+.sug-btn.ghost{background:#2a3042;color:var(--text)}
+.sug-btn.is-pressed{transform:translateY(2px) scale(.96);filter:brightness(.85);transition-duration:.05s}
+.panel{max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+.panel .card{background:none;border:0;box-shadow:none;padding:4px 0 0;transform:none}
+.panel .card::before{display:none}
+.stage-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:12px}
+.stage-row .arrow{color:var(--faint)}
+.lock-info{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:14px;background:#161a24;border:1px dashed #3a4258;font-size:14px;color:var(--muted)}
+.lock-info svg{flex:0 0 16px;width:16px;height:16px;margin-top:2px}
+.note{color:var(--faint);font-size:13px;margin:12px 0 4px}
+.menu-note{margin:6px 12px 8px;font-size:12px;color:var(--faint)}
+@media (min-width:860px){
+  .home{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);gap:14px}
+  .kaizen{grid-column:1/-1;margin:0}
+  .strip{margin:0;overflow:auto}
+  .strip-row{flex-direction:column;overflow:visible}
+  .sug{flex:none;max-width:none}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.12s!important}
   .card{transform:none}
@@ -239,9 +320,30 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <button role="menuitem" id="exportBtn">Export backup file</button>
     <button role="menuitem" id="importBtn">Import backup file…</button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <p class="menu-note">Private: results are stored only on this device.</p>
   </div>
-  <main class="cards" id="cards"></main>
-  <p class="foot">Private · stored only on this device · back up from the ••• menu</p>
+  <main class="home">
+    <div class="kaizen" id="kaizen" role="status"></div>
+    <div class="sky intro" id="sky">
+      <div class="stars" id="stars1" aria-hidden="true"></div>
+      <div class="stars" id="stars2" aria-hidden="true"></div>
+      <svg id="tree" viewBox="-305 -305 610 610" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Skill tree: all paths around you. Pinch to zoom, tap a path to open it.">
+        <defs>
+          <radialGradient id="coreG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".55" stop-color="#e5243b"/><stop offset="1" stop-color="#7a0f1f"/></radialGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g id="world"></g>
+      </svg>
+      <span class="zoom-hint" aria-hidden="true">Pinch to zoom · tap a path</span>
+      <button class="icon-btn recenter" id="recenter" aria-label="Show the whole tree">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
+    <section class="strip" aria-label="Next steps">
+      <div class="strip-h">Next steps</div>
+      <div class="strip-row" id="strip"></div>
+    </section>
+  </main>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -268,6 +370,10 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <div class="moment" id="moment" aria-hidden="true"><div class="m-in"><div class="k" id="mK"></div><div class="big" id="mBig"></div><div class="s" id="mS"></div><div class="tapclose" id="mClose"></div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="sr" aria-live="assertive" id="announce"></div>
+<section class="sheet panel" id="panel" role="dialog" aria-modal="true" aria-label="Path" aria-hidden="true" inert>
+  <div class="grab"></div>
+  <div id="panelBody"></div>
+</section>
 <section class="sheet" id="hist" role="dialog" aria-modal="true" aria-labelledby="histTitle" aria-hidden="true" inert>
   <div class="grab"></div>
   <h2 id="histTitle">Results</h2>
@@ -279,7 +385,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 "use strict";
 /* ---------- storage ---------- */
 const KEY='psp.v1';
-const blank=()=>({v:1,attempts:[],verified:{},settings:{muted:false}});
+const blank=()=>({v:1,attempts:[],verified:{},kaizen:{},settings:{muted:false}});
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.attempts))return Object.assign(blank(),s)}catch(e){}return blank()}
 let DB=load();
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
@@ -437,10 +543,11 @@ function snapshot(){
 }
 
 function render(){
-  const {p,h,keys}=snapshot();
-  $('cards').innerHTML=puCard(p)+hsCard(h);
+  const s=snapshot();
+  drawTree(s);drawStrip(s);drawKaizen();
+  if(panelPath)fillPanel(panelPath,s);
   bindCards();
-  return {p,h,keys};
+  return s;
 }
 function badge(level,done,total){return `<span class="badge" data-badge aria-label="${level?`Level ${level}`:'No level yet'}, stage ${done} of ${total}">${level?`LV <b class="num">${level}</b>`:'LV <b class="num">0</b>'}<span class="of num">· ${done}/${total}</span></span>`}
 function pipsHtml(arr){return `<div class="pips" aria-hidden="true">${arr.map((x,i)=>`<span class="pip ${x.c||''} ${x.cur?'cur':''} ${x.lvl?'level':''} ${x.goal?'goal':''}" data-pip="${i}"></span>`).join('')}</div>`}
@@ -507,6 +614,7 @@ function hsCard(h){
 /* ---------- logging sheet ---------- */
 let ctx=null;
 function openSheet(path,stage,key){
+  if(panelPath)closePanel();
   lastFocus=document.activeElement;
   const {p,h}=snapshot();
   const sel=$('which');sel.innerHTML='';
@@ -585,16 +693,25 @@ function celebrate(before,after,path,origin,undo){
     pb=Object.keys(b).some(k=>b[k]>0&&n[k]>b[k]);
     if(pb){msg='New personal best';tier='pb'}
   }
-  const card=$('card-'+path);const el=card&&card.querySelector('.log-btn')||card;
-  const r=(el||document.body).getBoundingClientRect();
+  // burst from the open panel, else from the path's glowing node in the tree, else from the centre
+  const el=(panelPath&&$('panel').querySelector('.log-btn,.card'))||document.querySelector(`[data-cur="${path}"]`)||document.querySelector('[data-core]');
+  const r=el.getBoundingClientRect();
   const x=r.left+r.width/2,y=r.top+r.height/2;
   const col=path==='pu'?'#ff8a3d':'#3ddcff';
-  fx[tier](x,y,col,card);
+  // Kaizen: any real progress lights today (undo takes it back)
+  if(tier!=='tap'){
+    const d=dayOf(Date.now()),first=!DB.kaizen[d];DB.kaizen[d]=(DB.kaizen[d]||0)+1;persist();
+    const u=undo;undo=()=>{DB.kaizen[d]--;if(DB.kaizen[d]<=0)delete DB.kaizen[d];persist();u()};
+    if(first){msg+=' · Kaizen lit today';setTimeout(()=>{sfx.kaizen();kaizenPulse()},tier==='goal'?1900:tier==='level'?1000:380)}
+    drawKaizen();document.querySelector('[data-core]')?.classList.add('lit');
+  }
+  fx[tier](x,y,col,$('sky'),path);
   sfx[tier]();
   haptic(tier);
-  // animate newly changed pips/chips
-  if(card){card.querySelectorAll('.pip.done,.pip.pending').forEach((p,i,arr)=>{if(i===arr.length-1&&tier!=='tap')p.classList.add('pop')});
-    added.forEach(k=>{const m=k.match(/^hs:(hs\.f\d+):(\w+)$/);if(m){const c=card.querySelector(`[data-goal="${m[1]}:${m[2]}"]`);c&&c.classList.add('pop')}})}
+  // pop the nodes (and mastery chips) that just changed
+  if(tier!=='tap')added.forEach(k=>{let id=k.split(':')[1];id={L1:'hs.w30',goal:'hs.goal',fbase:'hs.fbase'}[id]||id;
+    document.querySelector(`[data-k="${id}"]`)?.classList.add('pop');
+    const m=k.match(/^hs:(hs\.f\d+):(\w+)$/);if(m)$('panel').querySelector(`[data-goal="${m[1]}:${m[2]}"]`)?.classList.add('pop')});
   toast(msg,undo);
   $('announce').textContent=msg;
 }
@@ -615,6 +732,7 @@ const sfx={
   pb(){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.055,.18,'triangle',.07));tone(3136,.24,.25,'sine',.03)},
   stage(){tone(660,0,.14,'triangle',.08);tone(990,.09,.22,'triangle',.08);tone(1980,.16,.25,'sine',.025)},
   pending(){tone(523,0,.15,'triangle',.07);tone(659,.1,.25,'triangle',.07)},
+  kaizen(){[1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.07,.35,'sine',.045));tone(523,0,.6,'triangle',.04)},
   level(){whoosh(0,.45,.05);[523,659,784,1047].forEach((f,i)=>tone(f,.3+i*.06,.9,'triangle',.06));tone(2093,.55,.8,'sine',.03);tone(262,.3,.9,'sine',.07)},
   goal(){whoosh(0,.6,.06);[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.35+i*.07,.4,'square',.025));
     [523,659,784,1047].forEach(f=>tone(f,.85,1.6,'triangle',.06));tone(131,.85,1.6,'sine',.09);[2637,3136,2637,3520].forEach((f,i)=>tone(f,1+i*.12,.3,'sine',.02))},
@@ -663,16 +781,16 @@ const fx={
   pb(x,y,c,card){burst(x,y,40,[c,'#fff','#ffd166'],{speed:8,life:55});ring(x,y,c,120);glow(card)},
   stage(x,y,c,card){burst(x,y,55,[c,'#fff','#3fe08a'],{speed:9,life:60});ring(x,y,'#3fe08a',140);glow(card)},
   pending(x,y,c,card){burst(x,y,35,['#ffd166','#fff',c],{speed:7,life:50});ring(x,y,'#ffd166',110);glow(card)},
-  level(x,y,c,card){glow(card);ring(x,y,c,260);setTimeout(()=>ring(x,y,'#fff',200),120);
-    burst(x,y,110,[c,'#fff','#ffd166'],{speed:12,life:80,size:4.5});
-    const b=card&&card.querySelector('[data-badge]');if(b&&!RM.matches){b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}
-    const lv=card&&card.id==='card-pu'?puState().level:hsState().level;
-    moment('level','Level up',`LV ${lv}`,card&&card.id==='card-pu'?'Pull-up':'Handstand',c)},
-  goal(x,y,c,card){glow(card);
+  level(x,y,c,card,path){glow(card);ring(x,y,c,260);setTimeout(()=>ring(x,y,'#fff',200),120);
+    burst(x,y,110,[c,'#fff','#ffd166'],{speed:12,life:80,size:4.5});coreBoom();
+    const b=$('panel').querySelector('[data-badge]');if(b&&!RM.matches){b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}
+    const lv=path==='pu'?puState().level:hsState().level;
+    moment('level','Level up',`LV ${lv}`,path==='pu'?'Pull-up':'Handstand',c)},
+  goal(x,y,c,card,path){glow(card);coreBoom();
     const W=innerWidth;for(let i=0;i<6;i++)setTimeout(()=>burst(W*(.1+.16*i),-10,40,[c,'#ffd166','#3fe08a','#fff','#ff6b9d'],{speed:5,grav:.12,life:160,size:6,spread:1.2,dir:Math.PI/2,shape:'conf'}),i*120);
     ring(innerWidth/2,innerHeight/2,'#ffd166',Math.max(innerWidth,innerHeight)*.7);
     burst(innerWidth/2,innerHeight/2,160,['#ffd166','#fff',c],{speed:14,life:90,size:5});
-    moment('goal','Goal completed',card&&card.id==='card-pu'?'5 × C2B':'10 s × 5','Permanent marker on your path','#ffd166')},
+    moment('goal','Goal completed',path==='pu'?'5 × C2B':'10 s × 5','Permanent marker on your path','#ffd166')},
 };
 
 /* ---------- toast ---------- */
@@ -691,6 +809,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!
 let histPath=null;
 const histName={pu:'Pull-up results',hs:'Handstand results'};
 function openHist(path){
+  if(panelPath)closePanel();
   histPath=path;$('histTitle').textContent=histName[path];
   const list=DB.attempts.filter(a=>a.path===path).slice().reverse().slice(0,60);
   $('histList').innerHTML=list.length?list.map(a=>{
@@ -725,9 +844,211 @@ function removeAttempt(id){
 }
 $('histClose').onclick=closeHist;
 
+/* ---------- constellation: every path around you ---------- */
+// Catalog draft (discovery/Coach-catalog.md). Only pull-up and handstand are live; the rest are
+// not started or locked until their own build. Stage labels are proposals, not Didrik's results.
+const P=(id,name,goal,stages,o={})=>Object.assign({id,name,goal,stages},o);
+const SECTORS=[
+ {id:'str',name:'Strength',color:'#ff4d5e',paths:[
+  P('s.press','Strict military press','80 kg × 1',['60 kg','65 kg','70 kg','75 kg','80 kg']),
+  P('s.squat','ATG high-bar squat','150 kg × 1',['100 kg','110 kg','120 kg','135 kg','150 kg'],{gate:'Back, hip and trunk gate tests'}),
+  P('s.dl','Conventional deadlift','200 kg × 1',['100 kg','140 kg','160 kg','180 kg','200 kg'],{gate:'Back and hip gate tests'}),
+  P('s.rdl','Romanian deadlift','160 kg × 5',['100 × 8','120 × 6','140 × 5','150 × 5','160 × 5']),
+  P('s.incline','Incline DB press','40 kg × 8',['25 kg','30 kg','32.5 kg','35 kg','40 kg']),
+  P('s.push','Push press','100 kg × 1',['80 kg','85 kg','90 kg','95 kg','100 kg']),
+  P('s.bench','Bench press','120 kg × 1',['80 kg','90 kg','100 kg','110 kg','120 kg'])]},
+ {id:'bw',name:'Bodyweight',color:'#ff8a3d',paths:[
+  P('pu','Pull-up','5 strict chest-to-bar',[],{live:true,color:'#ff8a3d'}),
+  P('hs','Handstand','10 s free, 5 of 5 clean',[],{live:true,color:'#3ddcff'}),
+  P('b.chin','Weighted chin-up','+30 kg × 5',['5 reps','8 reps','10 reps','+10 kg','+20 kg','+30 kg']),
+  P('b.mu','Strict muscle-up','8 reps',['High pull','Assisted','1 rep','3 reps','5 reps','8 reps'],{needs:'pu',lock:'Opens when the pull-up goal is completed'}),
+  P('b.pistol','Pistol squat','10 per leg',['Assisted','1 rep','3 reps','5 reps','10 reps'],{gate:'Ankle, hip and foot-control gate tests'})]},
+ {id:'mob',name:'Mobility',color:'#2fd6b0',paths:[
+  P('m.ankle','Ankle dorsiflexion','14 cm per side',['Baseline','10 cm','12 cm','14 cm']),
+  P('m.hiprot','Hip rotation','30° IR · 40° ER',['Baseline','15°','20°','25°','30°']),
+  P('m.hipext','Hip extension','15° per side',['Supported','Active','5°','10°','15°']),
+  P('m.slr','Straight-leg raise','90° per side',['60°','70°','80°','90°']),
+  P('m.squat','Deep resting squat','180 s',['Supported','15 s','30 s','60 s','120 s','180 s']),
+  P('m.overhead','Overhead reach','170–180°',['Supine','Wall slide','Unsupported','Light loaded']),
+  P('m.pancake','Pancake fold','Chest to floor',['Upright','60°','45°','30°','15°','Floor']),
+  P('m.bridge','Gymnastics bridge','30 s hold',['Thoracic','Hip extension','Elevated hands','10 s','30 s'],{gate:'Shoulder stability assessment first'})]},
+ {id:'reh',name:'Rehab',color:'#a78bfa',paths:[
+  P('r.scap','Scapular control','Smooth, symptom-free overhead',['Serratus reach','Wall slide','Unsupported','Light resisted','Automatic']),
+  P('r.shoulder','Shoulder stability','90 % symmetry + clearance',['Isometrics','Isotonic','Elevated','Perturbation','Sport-specific']),
+  P('r.wrist','Wrist load tolerance','Front rack + stunts',['Pain-free','Isometrics','Strengthening','Front rack','Stunt support']),
+  P('r.elbow','Elbow-flexor tolerance','Symptom-free, all grips',['Isometrics','Light','Moderate','Heavy']),
+  P('r.pulling','Pronated pulling','3 × 5 symptom-free',['Pulldown','Assisted','1–2 clean','3 × 3','3 × 5']),
+  P('r.back','Lower-back tolerance','Unrestricted training',['Daily','Circuit','Light','Moderate','Unrestricted']),
+  P('r.glute','Glute and hip capacity','15 clean reps per side',['8 reps','12 reps','15 reps','Loaded']),
+  P('r.trunk','Trunk control','Dead bug · side plank · bird dog',['Short lever','Full lever','Resisted','Integrated']),
+  P('r.foot','Right-foot control','10 step-downs from 20 cm',['30 s balance','10 low','10 from 20 cm','Loaded'])]},
+ {id:'exp',name:'Explosive',color:'#5b8cff',paths:[
+  P('e.vert','Vertical jump','Target to set',['Baseline','Stage 2','Stage 3','Goal']),
+  P('e.broad','Broad jump','Target to set',['Baseline','Stage 2','Stage 3','Goal']),
+  P('e.sprint','20 m sprint','Target to set',['Baseline','Stage 2','Stage 3','Goal']),
+  P('e.box','Box jump','Target to set',['Baseline','Stage 2','Stage 3','Goal'])]},
+];
+const ALL=[];
+const R0=50,L=250,TW=0.32;
+const nodeR=(p,i)=>R0+(L-R0)*(i+1)/nodeCount(p);
+let SLOT=0;
+(function layout(){const n=SECTORS.reduce((a,s)=>a+s.paths.length,0)+SECTORS.length;SLOT=2*Math.PI/n;let i=.5;
+  for(const s of SECTORS){const a0=i;for(const p of s.paths){p.theta=i*SLOT;p.sector=s;p.color=p.color||s.color;ALL.push(p);i++}s.mid=(a0+i-1)/2*SLOT;i++}
+  // turn the tree so the live Bodyweight sector points up, where a portrait phone has room
+  const rot=-SECTORS.find(s=>s.id==="bw").mid;for(const s of SECTORS){s.mid+=rot;for(const p of s.paths)p.theta+=rot}})();
+const pathById=id=>ALL.find(p=>p.id===id);
+const ang=(p,r)=>p.theta-Math.PI/2+TW*(r-R0)/300;
+const pt=(p,r)=>{const a=ang(p,r);return [r*Math.cos(a),r*Math.sin(a)]};
+const nodeCount=p=>p.id==='pu'?PU.length:p.id==='hs'?9:p.stages.length;
+const pathLen=p=>L;
+const isLocked=(p,s)=>p.needs==='pu'?!s.p.goalDone:!!p.gate;
+function nodesOf(p,s){
+  if(p.id==='pu'){let cur=false;return PU.map(st=>{const x=s.p.st[st.id].status;
+    let c={done:'done',implied:'implied',pending:'pending'}[x]||'future';
+    if(x==='open'&&!cur&&!s.p.goalDone){c='cur';cur=true}
+    return {c,tier:st.tier||'',key:st.id}})}
+  if(p.id==='hs'){const keys=['hs.wbase','hs.w3','hs.w20','hs.w30','hs.fbase','hs.f3','hs.f6','hs.f10','hs.goal'];
+    return hsPips(s.h).map((x,i)=>({c:x.cur&&!s.h.goalDone?'cur':(x.c||'future'),tier:x.goal?'goal':x.lvl?'level':'',key:keys[i]}))}
+  const lock=isLocked(p,s);return p.stages.map((l,i)=>({c:lock?'lock':'future',tier:i===p.stages.length-1?'goal':'',key:p.id+'.'+i}))
+}
+function spokeD(p,r1){let d='';for(let r=R0;r<=r1+.1;r+=6){const [x,y]=pt(p,Math.min(r,r1));d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d}
+function nodeSvg(p,n,i){
+  const [x,y]=pt(p,nodeR(p,i)),col=p.color;
+  const fill={done:col,implied:col,pending:'#ffd166',cur:'#fff',future:'#141826',lock:'#11141c'}[n.c];
+  const stroke=n.c==='lock'?'#5d6478':n.c==='pending'?'#ffd166':col;
+  const extra=n.c==='implied'?' fill-opacity=".45"':n.c==='lock'?' stroke-dasharray="2 2"':n.c==='future'?' stroke-opacity=".6"':'';
+  const goalDone=n.tier==='goal'&&n.c==='done';
+  const shape=n.tier==='goal'?`<circle r="8.5" fill="${goalDone?'#ffd166':fill}" stroke="${goalDone?'#ffd166':stroke}" stroke-width="2.2"${extra}/>`
+    :n.tier==='level'?`<rect x="-5.5" y="-5.5" width="11" height="11" rx="2" transform="rotate(${(ang(p,nodeR(p,i))*180/Math.PI+45).toFixed(1)})" fill="${fill}" stroke="${stroke}" stroke-width="2"${extra}/>`
+    :`<circle r="${n.c==='cur'?5.5:4.6}" fill="${fill}" stroke="${stroke}" stroke-width="${n.c==='cur'?3:1.6}"${extra}/>`;
+  const pulse=n.c==='cur'?`<circle class="pulse" r="9" stroke="${col}"/>`:'';
+  const glowF=['done','pending','cur'].includes(n.c)?' filter="url(#glow)"':'';
+  return `<g class="node ${n.c}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" data-k="${n.key}"${n.c==='cur'?` data-cur="${p.id}"`:''}${glowF}>${pulse}${shape}</g>`;
+}
+const LOCK_ICON='<path d="M-3.5 -1v-2.2a3.5 3.5 0 0 1 7 0V-1" fill="none" stroke="#8a91a5" stroke-width="1.5"/><rect x="-5" y="-1" width="10" height="7" rx="1.6" fill="#8a91a5"/>';
+function drawTree(s){
+  const lit=!!DB.kaizen[dayOf(Date.now())];
+  let g=[100,175,250].map(r=>`<circle class="ring" r="${r}"/>`).join('');
+  for(const sec of SECTORS){const R=L+42,a=sec.mid-Math.PI/2+TW*(R-R0)/300,x=Math.max(-238,Math.min(238,R*Math.cos(a))),y=R*Math.sin(a);
+    g+=`<text class="sec-lbl" x="${x.toFixed(0)}" y="${y.toFixed(0)}" fill="${sec.color}" text-anchor="middle" dominant-baseline="middle">${sec.name}</text>`}
+  ALL.forEach((p,pi)=>{
+    const nodes=nodesOf(p,s),lock=nodes[0].c==='lock',len=pathLen(p);
+    let lastLit=-1;nodes.forEach((n,i)=>{if(['done','implied','pending'].includes(n.c))lastLit=i});
+    const status=p.live?`${nodes.filter(n=>['done','implied','pending'].includes(n.c)).length} of ${nodes.length} stages`:lock?'locked':'not started';
+    let h=`<g class="path${p.live?' live':''}" data-path="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${p.sector.name}, ${status}" style="--d:${(pi*18)}ms">`;
+    h+=`<path class="sp${lock?' sp-lock':''}" stroke="${p.color}" d="${spokeD(p,len)}"/>`;
+    if(lastLit>=0)h+=`<path class="sp-lit" stroke="${p.color}" d="${spokeD(p,nodeR(p,lastLit))}" filter="url(#glow)"/>`;
+    h+=nodes.map((n,i)=>nodeSvg(p,n,i)).join('');
+    if(lock){const [x,y]=pt(p,R0-2);h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${LOCK_ICON}</g>`}
+    const [lx,ly]=pt(p,len+13);
+    h+=`<text class="p-lbl${p.live?' live':''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(lx)<25?'middle':lx>0?'start':'end'}" dominant-baseline="middle">${esc(p.name)}</text></g>`;
+    g+=h;
+  });
+  const total=s.p.level+s.h.level;
+  g+=`<g class="core${lit?' lit':''}" data-core><circle class="core-halo" r="40"/><circle r="30" fill="url(#coreG)"/><text class="core-t" y="1">LV ${total}</text><text class="core-s" y="15">you</text></g>`;
+  $('world').innerHTML=g;
+  $('world').querySelectorAll('[data-path]').forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPanel(el.dataset.path)}});
+  const sky=$('sky');if(sky.classList.contains('intro'))setTimeout(()=>sky.classList.remove('intro'),1600);
+}
+
+/* pan and zoom: drag to pan, pinch or wheel to zoom, tap to open a path */
+const view={s:1,x:0,y:0};
+const tree=$('tree'),world=$('world');
+const clampS=v=>Math.min(5,Math.max(.85,v));
+function toUser(cx,cy){const m=tree.getScreenCTM();return {x:(cx-m.e)/m.a,y:(cy-m.f)/m.d}}
+function applyView(){world.setAttribute('transform',`translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.s.toFixed(3)})`);
+  tree.classList.toggle('zoomed',view.s>=1.9);
+  const m=tree.getScreenCTM(),k=m?m.a:1;
+  $('stars1').style.transform=`translate(${view.x*k*.12}px,${view.y*k*.12}px)`;$('stars2').style.transform=`translate(${view.x*k*.3}px,${view.y*k*.3}px)`}
+function zoomAt(cx,cy,ns){const u=toUser(cx,cy),wx=(u.x-view.x)/view.s,wy=(u.y-view.y)/view.s;view.s=clampS(ns);view.x=u.x-wx*view.s;view.y=u.y-wy*view.s;applyView()}
+function tweenView(to,ms=380){if(RM.matches){Object.assign(view,to);applyView();return}const from={...view},t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);view.s=from.s+(to.s-from.s)*e;view.x=from.x+(to.x-from.x)*e;view.y=from.y+(to.y-from.y)*e;applyView();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+const ptrs=new Map();let gst=null;
+function gesture(){const a=[...ptrs.values()];if(a.length===1)return {n:1,cx:a[0].x,cy:a[0].y,d:1};const [p,q]=a;return {n:2,cx:(p.x+q.x)/2,cy:(p.y+q.y)/2,d:Math.max(1,Math.hypot(p.x-q.x,p.y-q.y))}}
+function startGesture(moved){gst={...gesture(),vx:view.x,vy:view.y,vs:view.s,t:gst&&gst.t||Date.now(),moved}}
+tree.addEventListener('pointerdown',e=>{try{tree.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1)gst=null;startGesture(ptrs.size>1)});
+tree.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gst)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const g=gesture(),m=tree.getScreenCTM(),k=m?m.a:1;
+  if(g.n!==gst.n){startGesture(true);return}
+  if(g.n===1){const dx=(g.cx-gst.cx)/k,dy=(g.cy-gst.cy)/k;if(Math.hypot(g.cx-gst.cx,g.cy-gst.cy)>7)gst.moved=true;if(!gst.moved)return;view.x=gst.vx+dx;view.y=gst.vy+dy;applyView()}
+  else{const ns=clampS(gst.vs*g.d/gst.d),u0=toUser(gst.cx,gst.cy),wx=(u0.x-gst.vx)/gst.vs,wy=(u0.y-gst.vy)/gst.vs,u1=toUser(g.cx,g.cy);
+    view.s=ns;view.x=u1.x-wx*ns;view.y=u1.y-wy*ns;gst.moved=true;applyView()}});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;const was=gst;ptrs.delete(e.pointerId);
+  if(!ptrs.size){if(was&&!was.moved&&e.type==='pointerup'&&Date.now()-was.t<500)treeTap(e.clientX,e.clientY);gst=null}else startGesture(true)}
+tree.addEventListener('pointerup',endPtr);tree.addEventListener('pointercancel',endPtr);
+tree.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,view.s*Math.exp(-e.deltaY*.0015))},{passive:false});
+function treeTap(cx,cy){
+  const u=toUser(cx,cy),wx=(u.x-view.x)/view.s,wy=(u.y-view.y)/view.s,r=Math.hypot(wx,wy);
+  if(r<40){tweenView({s:1,x:0,y:0});return}
+  const th=Math.atan2(wy,wx);let best=null;
+  for(const p of ALL){if(r>pathLen(p)+30)continue;let d=th-ang(p,Math.max(r,R0));d=Math.atan2(Math.sin(d),Math.cos(d));
+    if(Math.abs(d)<SLOT*.75&&(!best||Math.abs(d)<best.d))best={p,d:Math.abs(d)}}
+  if(best)openPanel(best.p.id);
+}
+$('recenter').onclick=()=>tweenView({s:1,x:0,y:0});
+addEventListener('resize',()=>applyView());
+
+/* path panel: live paths show their full card, others show what's ahead */
+let panelPath=null;
+function infoCard(p,s){
+  const lock=isLocked(p,s);
+  const why=p.needs==='pu'?p.lock:p.gate?`Gate: ${p.gate}. A gate is a short test; pass it once and the path opens.`:'';
+  return `<article class="card info" style="--accent:${p.color};--soft:color-mix(in srgb,${p.color} 16%,transparent)">
+    <div class="card-top"><span class="path-name">${esc(p.sector.name)}</span><span class="badge">${lock?'Locked':'Not started'}</span></div>
+    <div class="target"><div class="what">${esc(p.name)}</div><div class="sub">Goal: ${esc(p.goal)}</div></div>
+    <div class="stage-row">${p.stages.map((l,i)=>`<span class="chip${i===p.stages.length-1?' req':''}"><span class="dot"></span>${esc(l)}</span>`).join('<span class="arrow" aria-hidden="true">›</span>')}</div>
+    ${why?`<div class="lock-info"><svg viewBox="-6 -5 12 12" aria-hidden="true">${LOCK_ICON}</svg><span>${esc(why)}</span></div>`:''}
+    <p class="note">Draft stages from your coach. Tracking for this path comes in a later build, and you'll start wherever you can prove your level.</p>
+  </article>`}
+function fillPanel(id,s){const p=pathById(id);
+  $('panelBody').innerHTML=(id==='pu'?puCard(s.p):id==='hs'?hsCard(s.h):infoCard(p,s))+'<button class="hist-close" id="panelClose">Close</button>';
+  $('panel').setAttribute('aria-label',p.name);$('panelClose').onclick=closePanel;bindCards()}
+function openPanel(id){if(ctx)closeSheet();if(histPath)closeHist();panelPath=id;fillPanel(id,snapshot());lastFocus=document.activeElement;
+  $('scrim').classList.add('open');const el=$('panel');el.inert=false;el.classList.add('open');el.setAttribute('aria-hidden','false');
+  setTimeout(()=>$('panelClose').focus({preventScroll:true}),60);sfx.tick()}
+function closePanel(){const el=$('panel');el.classList.remove('open');el.setAttribute('aria-hidden','true');el.inert=true;panelPath=null;$('scrim').classList.remove('open');
+  if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+
+/* next steps: nearest quick wins plus the next step toward the nearest milestone */
+function suggestions(s){
+  const out=[],p=s.p,h=s.h;
+  const cu=p.open[0];
+  if(cu&&!p.goalDone)out.push({path:'pu',stage:cu.id,k:'Quick win · Pull-up',t:`${unitTxt(cu.t,cu.u)} ${cu.label.toLowerCase()}`,s:'Next stage',log:1});
+  const hc=hsCurrent(h);
+  if(hc)out.push({path:'hs',stage:hc.stage,key:hc.key,k:'Quick win · Handstand',t:hc.t!=null?`${hc.t} s ${hc.label.toLowerCase()}`:`${hc.label} baseline`,s:hc.free?`${hc.free.count}/5 mastery goals`:(hc.sub||hc.kicker),log:1});
+  const ni=PU.findIndex(st=>st.tier&&p.st[st.id].status!=='done');
+  if(ni>=0&&!p.goalDone){const st=PU[ni],away=PU.slice(0,ni+1).filter(x=>!['done','implied','pending'].includes(p.st[x.id].status)).length;
+    out.push({path:'pu',k:'Next milestone · Pull-up',t:st.tier==='goal'?'Goal: 5 strict chest-to-bar':`Level ${st.lv}: ${unitTxt(st.t,st.u)} ${st.label.toLowerCase()}`,s:p.st[st.id].status==='pending'?'Waiting for your video':`${away} stage${away===1?'':'s'} away`})}
+  if(!h.goalDone){let t,sub;
+    if(!h.l1v){t='Level 1: 30 s wall hold';sub=h.wallDone?'Waiting for your video':'Chest to wall'}
+    else{const f=FREE.find(f=>!h.free[f.id].mastered);t=f?`Level ${f.lv}: ${f.t} s free, 2 goals incl. clean`:'Goal: 10 s free, 5 of 5 clean';sub=f&&h.free[f.id].unlocked?`${h.free[f.id].count}/5 goals so far`:'Keep climbing'}
+    out.push({path:'hs',k:'Next milestone · Handstand',t,s:sub})}
+  return out;
+}
+function drawStrip(s){
+  $('strip').innerHTML=suggestions(s).map(x=>`<div class="sug" style="--accent:${x.path==='pu'?'#ff8a3d':'#3ddcff'}">
+    <div class="k">${esc(x.k)}</div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div>
+    ${x.log?`<button class="sug-btn" data-log="${x.path}" data-stage="${x.stage}"${x.key?` data-key="${x.key}"`:''}>Log</button>`:`<button class="sug-btn ghost" data-open="${x.path}">Open path</button>`}
+  </div>`).join('')||'<div class="sug"><div class="t">Every live goal is complete</div><div class="s">New paths open in the next builds.</div></div>';
+}
+
+/* Kaizen: one step better each day; a week of glowing days, no streaks */
+function drawKaizen(){
+  const today=dayOf(Date.now()),lit=!!DB.kaizen[today],days=[];
+  for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);days.push({k:dayOf(d),l:d.toLocaleDateString(undefined,{weekday:'narrow'}),t:i===0})}
+  const k=$('kaizen');k.classList.toggle('lit',lit);
+  k.innerHTML=`<span class="kz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.2 6.3L20 9l-4.7 3.9L17 20l-5-3.5L7 20l1.7-7.1L4 9l5.8-.7z"/></svg></span>
+    <span class="kz-t">${lit?'Kaizen lit today':'Kaizen'}<small>${lit?'You got better at something today':'One step better at anything lights it'}</small></span>
+    <span class="kz-days" aria-label="Last 7 days: ${days.filter(d=>DB.kaizen[d.k]).length} improved">${days.map(d=>`<span class="kz-day${DB.kaizen[d.k]?' on':''}${d.t?' today':''}"><i></i>${d.l}</span>`).join('')}</span>`;
+}
+function kaizenPulse(){const k=$('kaizen');if(RM.matches)return;k.classList.remove('pulse');void k.offsetWidth;k.classList.add('pulse');
+  const r=k.querySelector('.kz-ico').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,40,['#ff4d5e','#ffd166','#fff'],{speed:7,life:55})}
+function coreBoom(){const c=document.querySelector('[data-core]');if(!c||RM.matches)return;c.classList.remove('boom');void c.getBoundingClientRect();c.classList.add('boom')}
+
 /* ---------- wiring ---------- */
 function bindCards(){
   document.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>openSheet(b.dataset.log,b.dataset.stage,b.dataset.key));
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel(b.dataset.open));
   document.querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>openHist(b.dataset.hist));
   document.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>verify(b.dataset.verify,b.dataset.path,b.dataset.val));
 }
@@ -736,8 +1057,8 @@ $('minus').onclick=()=>step(-1);$('plus').onclick=()=>step(1);
 $('val').addEventListener('focus',e=>e.target.select());
 $('vidChk').onchange=e=>{$('clip').hidden=!e.target.checked};
 $('saveClean').onclick=()=>save(true);$('saveNot').onclick=()=>save(false);
-$('scrim').onclick=()=>{if(ctx)closeSheet();if(histPath)closeHist()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(ctx)closeSheet();if(histPath)closeHist();$('menu').classList.remove('open');$('moment').classList.remove('show')}
+$('scrim').onclick=()=>{if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel();$('menu').classList.remove('open');$('moment').classList.remove('show')}
   if(ctx&&e.key==='Enter'&&document.activeElement===$('val'))save(true)});
 function muteIcon(){const m=DB.settings.muted;$('muteBtn').setAttribute('aria-pressed',String(m));$('muteBtn').setAttribute('aria-label',m?'Unmute sounds':'Mute sounds');
   $('muteBtn').innerHTML=m?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'
