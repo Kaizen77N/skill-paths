@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Skill Paths">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Skill Paths</title>
 <style>
 :root{
@@ -116,7 +117,23 @@ header .grow{flex:1}
 .lock .t b{color:var(--pending);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
 .lock button{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--pending);color:#1b1404;font-weight:800}
 
-.last{margin-top:12px;color:var(--muted);font-size:13px;display:flex;gap:6px;align-items:center;min-height:18px}
+.last{margin-top:12px;color:var(--muted);font-size:13px;display:flex;gap:6px;align-items:center;min-height:18px;width:100%;text-align:left}
+button.last{background:none;border:0;padding:0;min-height:44px;border-radius:12px}
+.last .more{margin-left:auto;color:var(--text);font-weight:700;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);white-space:nowrap}
+.hist-list{list-style:none;margin:12px 0;padding:0;max-height:55vh;overflow:auto;overscroll-behavior:contain}
+.hist-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist-list .w{flex:1;min-width:0;font-size:15px}
+.hist-list .d{color:var(--muted);font-size:13px}
+.hist-list button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5a2a2a;background:transparent;color:var(--danger);font-weight:750}
+.hist-close{width:100%;min-height:52px;border-radius:16px;border:0;background:#2a3042;font-weight:800;font-size:16px}
+/* pressed state: set by JS on pointerdown so it works on iOS, where :active is unreliable */
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.log-btn,.save-row button,.stepper button,.lock button,.icon-btn,.hist-list button,.hist-close,.last .more,.toast button{transition:transform .25s var(--spring),filter .2s var(--ease),box-shadow .2s var(--ease)}
+.log-btn.is-pressed{transform:translateY(4px) scale(.975);filter:brightness(.88) saturate(1.1);transition-duration:.05s;
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 3px 0 rgba(0,0,0,.25) inset,0 2px 6px -4px var(--accent)}
+.save-row button.is-pressed,.hist-close.is-pressed,.lock button.is-pressed{transform:translateY(2px) scale(.96);filter:brightness(.85);transition-duration:.05s}
+.stepper button.is-pressed,.icon-btn.is-pressed,.hist-list button.is-pressed,.toast button.is-pressed{transform:scale(.88);filter:brightness(1.3);transition-duration:.05s}
+button.last.is-pressed .more{transform:scale(.92);filter:brightness(1.4);transition-duration:.05s}
 .tag{padding:1px 7px;border-radius:6px;font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;background:#232838;color:var(--muted)}
 .tag.clean{background:rgba(63,224,138,.14);color:var(--clean)}
 .tag.unv{background:rgba(255,209,102,.12);color:var(--pending)}
@@ -199,7 +216,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   .fill{margin-top:7px}
   .also{margin-top:4px}
   .log-btn{margin-top:10px;min-height:56px}
-  .last{margin-top:8px}
+  .last{margin-top:4px}
+  button.last{min-height:40px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.12s!important}
@@ -250,7 +268,12 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <div class="moment" id="moment" aria-hidden="true"><div class="m-in"><div class="k" id="mK"></div><div class="big" id="mBig"></div><div class="s" id="mS"></div><div class="tapclose" id="mClose"></div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="sr" aria-live="assertive" id="announce"></div>
-<label class="sr"><input type="checkbox" switch id="hapticSwitch" tabindex="-1" aria-hidden="true"></label>
+<section class="sheet" id="hist" role="dialog" aria-modal="true" aria-labelledby="histTitle" aria-hidden="true" inert>
+  <div class="grab"></div>
+  <h2 id="histTitle">Results</h2>
+  <ul class="hist-list" id="histList"></ul>
+  <button class="hist-close" id="histClose">Done</button>
+</section>
 
 <script>
 "use strict";
@@ -394,6 +417,10 @@ function lastLine(list,name){
   const tag=a.clean?(a.video?'<span class="tag clean">clean · video</span>':'<span class="tag clean">clean</span>'):'<span class="tag">not clean</span>';
   return `<span>${rel(a.at)} · ${esc(name(a))} · ${unitTxt(a.value,a.unit)}</span>${tag}`;
 }
+function lastBlock(path,list){
+  const inner=lastLine(list,a=>stageName(a.stage));
+  return list.length?`<button class="last" data-hist="${path}" aria-label="Last result. Open all results">${inner}<span class="more">All ›</span></button>`:`<div class="last">${inner}</div>`;
+}
 const stageName=id=>{const s=PU.find(x=>x.id===id);if(s)return s.fam==='c2b'?'Chest-to-bar':s.fam==='chin'?'Strict pull-ups':s.label;return id==='hs.wall'?'Wall':id==='hs.fbase'?'Free baseline':'Free'};
 
 let prev=null;
@@ -440,7 +467,7 @@ function puCard(p){
     ${pipsHtml(pips)}
     ${body}
     ${lockRows('pu',pend.map(s=>[s.id,s.tier==='goal'?'Goal ready':`Level ${s.lv} ready`,`${unitTxt(s.t,s.u)} ${s.label.toLowerCase()}`]))}
-    <div class="last">${lastLine(p.attempts,a=>stageName(a.stage))}</div>
+    ${lastBlock('pu',p.attempts)}
   </article>`;
 }
 // One compact row per card: the oldest item waiting for video, plus a count of the rest
@@ -473,7 +500,7 @@ function hsCard(h){
     <div class="card-top"><span class="path-name">Handstand</span><span class="goal-txt">Goal: 10 s free × 5</span>${badge(h.level,cleared,pips.length)}</div>
     ${pipsHtml(pips)}
     ${body}${lockRows('hs',locks)}
-    <div class="last">${lastLine(h.attempts,a=>stageName(a.stage))}</div>
+    ${lastBlock('hs',h.attempts)}
   </article>`;
 }
 
@@ -592,13 +619,15 @@ const sfx={
   goal(){whoosh(0,.6,.06);[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.35+i*.07,.4,'square',.025));
     [523,659,784,1047].forEach(f=>tone(f,.85,1.6,'triangle',.06));tone(131,.85,1.6,'sine',.09);[2637,3136,2637,3520].forEach((f,i)=>tone(f,1+i*.12,.3,'sine',.02))},
 };
-const hapticSwitch=$('hapticSwitch');
+// iOS 18+ has no vibrate API, but toggling a <input switch> via its label plays a system haptic.
+// The label must be freshly created and clicked; it is removed again right away.
+function iosTick(){try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();l.remove()}catch(e){}}
 function haptic(tier){
-  const pattern={tap:10,pb:[15,40,15],stage:[20,50,20],pending:[20,60,20],level:[30,60,30,60,60],goal:[40,60,40,60,40,60,120]}[tier]||10;
-  try{if(navigator.vibrate){navigator.vibrate(pattern);return}}catch(e){}
-  // iOS 18 Safari: toggling a switch control triggers a system haptic
+  const pattern={press:8,tap:10,pb:[15,40,15],stage:[20,50,20],pending:[20,60,20],level:[30,60,30,60,60],goal:[40,60,40,60,40,60,120]}[tier]||10;
+  if(typeof navigator.vibrate==='function'){try{navigator.vibrate(pattern);return}catch(e){}}
   const n=Array.isArray(pattern)?Math.ceil(pattern.length/2):1;
-  for(let i=0;i<n;i++)setTimeout(()=>{try{hapticSwitch.click()}catch(e){}},i*90);
+  iosTick();for(let i=1;i<n;i++)setTimeout(iosTick,i*120);
 }
 
 /* ---------- feedback: motion ---------- */
@@ -648,12 +677,58 @@ const fx={
 
 /* ---------- toast ---------- */
 let tT=0,undoFn=null;
-function toast(msg,undo){$('toastMsg').textContent=msg;undoFn=undo;$('undoBtn').hidden=!undo;const t=$('toast');t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),5000)}
+function toast(msg,undo){$('toastMsg').textContent=msg;undoFn=undo;$('undoBtn').hidden=!undo;const t=$('toast');t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),8000)}
 $('undoBtn').onclick=()=>{if(undoFn){undoFn();undoFn=null;$('toast').classList.remove('show');sfx.tick()}};
+
+/* ---------- press feedback: every button visibly sinks and gives a light haptic ---------- */
+document.addEventListener('touchstart',()=>{},{passive:true}); // lets iOS apply :active styles
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('is-pressed')},{passive:true});
+const unpress=()=>setTimeout(()=>document.querySelectorAll('.is-pressed').forEach(b=>b.classList.remove('is-pressed')),90);
+document.addEventListener('pointerup',unpress,{passive:true});document.addEventListener('pointercancel',unpress,{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.matches('.save-clean,.save-not,[data-verify]'))haptic('press')},true);
+
+/* ---------- results history: remove any result ---------- */
+let histPath=null;
+const histName={pu:'Pull-up results',hs:'Handstand results'};
+function openHist(path){
+  histPath=path;$('histTitle').textContent=histName[path];
+  const list=DB.attempts.filter(a=>a.path===path).slice().reverse().slice(0,60);
+  $('histList').innerHTML=list.length?list.map(a=>{
+    const tag=a.clean?(a.video?'clean · video':'clean'):(a.stage==='hs.wall'?'not valid':'not clean');
+    const when=new Date(a.at).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<li><div class="w"><div>${esc(stageName(a.stage))} · <span class="num">${unitTxt(a.value,a.unit)}</span></div><div class="d">${esc(when)} · ${tag}</div></div><button data-rm="${a.id}" aria-label="Remove ${esc(stageName(a.stage))} ${unitTxt(a.value,a.unit)}">Remove</button></li>`}).join('')
+    :'<li><div class="w d">No results yet.</div></li>';
+  $('histList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeAttempt(b.dataset.rm));
+  lastFocus=document.activeElement;
+  $('scrim').classList.add('open');const h=$('hist');h.inert=false;h.classList.add('open');h.setAttribute('aria-hidden','false');
+  setTimeout(()=>$('histClose').focus({preventScroll:true}),60);
+}
+function closeHist(){const h=$('hist');h.classList.remove('open');h.setAttribute('aria-hidden','true');h.inert=true;histPath=null;$('scrim').classList.remove('open');
+  if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+// a video confirmation only belongs to results that still exist
+function pruneVerified(){
+  const p=puState(),h=hsState(),gone=[];
+  for(const k of Object.keys(DB.verified)){
+    const v=DB.verified[k];
+    const stale=typeof v==='string'?!DB.attempts.some(a=>a.id===v)
+      :p.st[k]?!p.st[k].cleared:k==='hs.w30'?!h.w['hs.w30']:k==='hs.goal'?!h.goalReady:false;
+    if(stale){gone.push([k,v]);delete DB.verified[k]}
+  }
+  return gone;
+}
+function removeAttempt(id){
+  const i=DB.attempts.findIndex(x=>x.id===id);if(i<0)return;
+  const a=DB.attempts[i];
+  if(!confirm(`Remove ${stageName(a.stage)} · ${unitTxt(a.value,a.unit)}? Stages and levels it earned are recalculated.`))return;
+  DB.attempts.splice(i,1);const gone=pruneVerified();persist();render();const path=histPath;openHist(path);
+  toast('Result removed',()=>{DB.attempts.splice(i,0,a);gone.forEach(([k,v])=>DB.verified[k]=v);persist();render();if(histPath)openHist(histPath)});
+}
+$('histClose').onclick=closeHist;
 
 /* ---------- wiring ---------- */
 function bindCards(){
   document.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>openSheet(b.dataset.log,b.dataset.stage,b.dataset.key));
+  document.querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>openHist(b.dataset.hist));
   document.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>verify(b.dataset.verify,b.dataset.path,b.dataset.val));
 }
 $('which').onchange=()=>syncSheet(true);
@@ -661,8 +736,8 @@ $('minus').onclick=()=>step(-1);$('plus').onclick=()=>step(1);
 $('val').addEventListener('focus',e=>e.target.select());
 $('vidChk').onchange=e=>{$('clip').hidden=!e.target.checked};
 $('saveClean').onclick=()=>save(true);$('saveNot').onclick=()=>save(false);
-$('scrim').onclick=closeSheet;
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(ctx)closeSheet();$('menu').classList.remove('open');$('moment').classList.remove('show')}
+$('scrim').onclick=()=>{if(ctx)closeSheet();if(histPath)closeHist()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(ctx)closeSheet();if(histPath)closeHist();$('menu').classList.remove('open');$('moment').classList.remove('show')}
   if(ctx&&e.key==='Enter'&&document.activeElement===$('val'))save(true)});
 function muteIcon(){const m=DB.settings.muted;$('muteBtn').setAttribute('aria-pressed',String(m));$('muteBtn').setAttribute('aria-label',m?'Unmute sounds':'Mute sounds');
   $('muteBtn').innerHTML=m?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'

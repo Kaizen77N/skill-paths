@@ -10,6 +10,8 @@ Data lives in the browser's localStorage on each device. Use the ••• menu 
 ## Tested (2026-12-06, in-app browser, 390×844 and 1280×800)
 Pull-up and handstand flows from the first log up to Goal completed; one mastery goal per attempt, including a clean attempt confirmed by video later; the pending-video lock-in; Undo; personal-best detection; reload persistence; backup export, re-import and bad-file rejection; mute; desktop two-column layout and the centered logging dialog.
 
+Added 2026-12-06 after the first iPhone test: PNG app icons (`icon-180/192/512.png`, made by `../tools/make_icon.py`), a visible press state and a light haptic on every button, and a results history (tap the last-result line) where any result can be removed.
+
 ## Not yet verified
 - On a real iPhone: sound, the haptic fallback, safe areas, Add to Home Screen.
 - Reduced-motion emulation. The code paths exist but were not emulated.
