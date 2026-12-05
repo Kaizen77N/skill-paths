@@ -293,6 +293,38 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .lock-info svg{flex:0 0 16px;width:16px;height:16px;margin-top:2px}
 .note{color:var(--faint);font-size:13px;margin:12px 0 4px}
 .menu-note{margin:6px 12px 8px;font-size:12px;color:var(--faint)}
+/* ---------- all paths: flow, focus, gates, rehab ---------- */
+.sp-flow{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1.3;stroke-linecap:round;stroke-dasharray:1.5 11;animation:flow 1.8s linear infinite;pointer-events:none}
+.path.unfocused{opacity:.38}
+.path.focused .sp{opacity:.7}
+.path.paused .sp{opacity:.75;stroke-dasharray:4 3}
+.sugg-dot{fill:none;stroke:#ffd166;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:2 3;pointer-events:none}
+#tree{z-index:1}
+.recenter,.zoom-hint{z-index:2}
+#stars1{animation:twinkle 3.8s ease-in-out infinite alternate}
+#stars2{animation:twinkle 5.2s ease-in-out infinite alternate-reverse}
+@keyframes twinkle{from{opacity:.25}to{opacity:.75}}
+.shoot{position:absolute;z-index:0;width:130px;height:2px;border-radius:2px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.9));transform:rotate(24deg);transform-origin:right center}
+.shoot.go{animation:shoot 1.2s ease-out forwards}
+@keyframes shoot{0%{opacity:0;transform:translate(-40px,-18px) rotate(24deg)}15%{opacity:1}100%{opacity:0;transform:translate(240px,107px) rotate(24deg)}}
+.tr-foot{flex-wrap:wrap}
+.gate-card{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:#161a24;border:1px dashed #5d6478}
+.gate-card b{color:var(--pending);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.gate-card span{font-size:14px;color:var(--muted);line-height:1.4}
+.gate-btn{min-height:52px;border-radius:14px;border:0;background:var(--pending);color:#1b1404;font-weight:850;font-size:16px;transition:transform .25s var(--spring),filter .2s}
+.gate-btn.is-pressed{transform:scale(.96);filter:brightness(.88);transition-duration:.05s}
+.paused-note{width:100%;padding:8px 12px;border-radius:12px;background:rgba(255,107,107,.12);border:1px solid #6b2a2a;color:#ffb3b3;font-size:13px;font-weight:700}
+.focus-btn{border-color:var(--accent)!important;color:var(--accent)}
+.reps-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 10px;color:var(--muted);font-weight:700}
+.reps-row[hidden]{display:none}
+.reps-row input{width:72px;text-align:center;font-size:22px;font-weight:800;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px}
+.sheet.qual .stepper,.sheet.qual .unit{display:none}
+.sheet.rehab .save-row{grid-template-columns:1fr 1fr 1fr}
+.sheet.rehab .save-row button{font-size:14px}
+.save-red{background:#5a1e24;color:#ffb3b3}
+.save-row button[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.sp-flow,#stars1,#stars2{animation:none}}
 /* ---------- mystery challenges ---------- */
 .orb{position:absolute;z-index:4;width:52px;height:52px;border-radius:50%;border:0;padding:0;color:#fff;font:900 24px -apple-system,system-ui,sans-serif;
   background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.9),transparent 30%),radial-gradient(circle at 50% 60%,#7a4dd8,#2a1650);
@@ -386,9 +418,9 @@ header .grow{display:none}
 .tr-node.goal .tr-med{flex-basis:70px;width:70px;height:70px;--c:#ffd166;--c2:#a8741a}
 .tr-node.implied .tr-med{filter:saturate(.6) brightness(.75)}
 .tr-node.pending .tr-med{--c:#ffd166;--c2:#8a6514}
-.tr-node.future .tr-med,.tr-node.lock .tr-med{--c:#1b2030;--c2:#0e1119;color:var(--faint);
+.tr-node.future .tr-med,.tr-node.locked .tr-med{--c:#1b2030;--c2:#0e1119;color:var(--faint);
   box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),inset 0 2px 4px rgba(255,255,255,.08),0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
-.tr-node.lock .tr-med{box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),0 0 0 2px #3a4258}
+.tr-node.locked .tr-med{box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),0 0 0 2px #3a4258}
 .tr-node.goal.future .tr-med{box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),0 0 0 2px #8a6514,0 0 30px -6px rgba(255,209,102,.4)}
 .tr-node.cur .tr-med{flex-basis:66px;width:66px;height:66px;--c:#fff;--c2:var(--accent);font-size:20px}
 .tr-node.cur .tr-med::after{content:"";position:absolute;inset:-8px;border-radius:inherit;border:2px solid var(--accent);animation:npulse 1.8s ease-out infinite}
@@ -475,15 +507,17 @@ header .grow{display:none}
   <select class="which" id="which" aria-label="What are you logging"></select>
   <div class="stepper">
     <button id="minus" aria-label="Decrease">−</button>
-    <input id="val" class="num" inputmode="numeric" pattern="[0-9]*" aria-label="Value" autocomplete="off">
+    <input id="val" class="num" inputmode="decimal" aria-label="Value" autocomplete="off">
     <button id="plus" aria-label="Increase">+</button>
   </div>
   <div class="unit" id="unit">reps</div>
+  <label class="reps-row" id="repsRow" hidden>Reps <input id="val2" class="num" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
   <label class="vid"><input type="checkbox" id="vidChk"> I reviewed a video of this</label>
   <input class="clip" id="clip" placeholder="Clip name (optional)" hidden>
   <div class="save-row">
     <button class="save-clean" id="saveClean">Clean</button>
     <button class="save-not" id="saveNot">Not clean</button>
+    <button class="save-red" id="saveRed" hidden>Red · stop</button>
   </div>
   <div class="hint" id="hint"></div>
 </section>
@@ -592,6 +626,34 @@ function mastery(list,t,verifiedId){
   }
   return {done,award};
 }
+/* Every other path: start where you can prove it. A stage clears from a valid attempt that meets it;
+   clearing a later stage implies the earlier ones. The middle stage is the path's level and the last is its goal;
+   both wait for a reviewed video. Rehab logs carry a body check: green clears, yellow holds, red pauses the path. */
+const fmtNum=v=>v==null?'':Number.isInteger(v)?v:+(+v).toFixed(2);
+function genState(q,ps,hs){
+  const at=DB.attempts.filter(a=>a.path===q.id),n=q.stages.length,down=q.dir==='down';
+  const valid=a=>a.clean&&(!q.rehab||a.body==='g');
+  const nums=at.filter(a=>valid(a)&&a.value!=null);
+  const base=nums.length?nums[0].value:null;
+  const tgt=st=>st.v!=null?st.v:(st.pct!=null&&base!=null?+(base*(1+st.pct)).toFixed(2):null);
+  const meets=(a,st,t)=>(down?a.value<=t:a.value>=t)&&(!st.r||(a.reps||1)>=st.r);
+  const levelI=n>=4?Math.floor((n-1)/2):-1;
+  let lockReason='';
+  if(q.parent)lockReason=(q.parent==='pu'?!ps.goalDone:!hs.goalDone)?`Opens when the ${q.parent==='pu'?'pull-up':'handstand'} goal is completed`:'';
+  else if(q.gate&&!(DB.gates&&DB.gates[q.id]))lockReason='gate';
+  const locked=!!lockReason;
+  const st=q.stages.map((x,i)=>{const t=tgt(x);
+    const hit=x.base?nums[0]:(x.v==null&&x.pct==null)?at.find(a=>valid(a)&&a.stage===i):(t==null?null:nums.find(a=>meets(a,x,t)));
+    return {t,hit,tier:i===n-1?'goal':i===levelI?'level':''}});
+  let hi=-1;st.forEach((x,i)=>{if(x.hit)hi=i});
+  st.forEach((x,i)=>{const ver=x.hit&&(x.hit.video||(DB.verified&&DB.verified[`${q.id}:${i}`]));
+    x.status=locked?'lock':x.hit?(x.tier&&!ver?'pending':'done'):i<hi?'implied':'future'});
+  const cur=locked?-1:st.findIndex(x=>x.status==='future');
+  const body=at.filter(a=>a.body),paused=!!(q.rehab&&body.length&&body[body.length-1].body==='r');
+  const best=nums.length?(down?Math.min(...nums.map(a=>a.value)):Math.max(...nums.map(a=>a.value))):null;
+  return {st,cur,locked,lockReason,paused,base,best,attempts:at,level:st.filter(x=>x.tier&&x.status==='done').length,goalDone:st[n-1].status==='done'};
+}
+const pathLevel=(id,s)=>id==='pu'?s.p.level:id==='hs'?s.h.level:(s.g[id]?s.g[id].level:0);
 function byDay(list){const m=new Map();for(const a of list){const d=dayOf(a.at);if(!m.has(d))m.set(d,[]);m.get(d).push(a)}return [...m.values()]}
 function hsState(){
   const at=DB.attempts.filter(a=>a.path==='hs');
@@ -679,7 +741,11 @@ function snapshot(){
   if(h.fbase)keys.add('hs:fbase');
   for(const f of FREE){const x=h.free[f.id];for(const [k] of GOALS)if(x.g[k])keys.add(`hs:${f.id}:${k}`);if(x.g.cleanUnv)keys.add(`hs:${f.id}:cleanUnv`);if(x.mastered)keys.add(`hs:${f.id}:mastered`)}
   if(h.goalReady)keys.add('hs:goal:'+(h.goalDone?'done':'pending'));
-  return {p,h,keys,xp:xpOf(p,h)};
+  const g={};
+  for(const q of ALL)if(!q.live){const x=genState(q,p,h);g[q.id]=x;
+    x.st.forEach((y,i)=>{if(y.status==='done'||y.status==='pending')keys.add(`g:${q.id}:${i}:${y.tier||'s'}:${y.status}`)});
+    if(q.gate&&DB.gates&&DB.gates[q.id])keys.add(`gate:${q.id}`);if(x.paused)keys.add(`paused:${q.id}`)}
+  return {p,h,g,keys,xp:xpOf(p,h,g)};
 }
 
 function render(){
@@ -759,7 +825,10 @@ function openSheet(path,stage,key){
   lastFocus=document.activeElement;
   const {p,h}=snapshot();
   const sel=$('which');sel.innerHTML='';
-  if(path==='pu'){
+  if(!liveP(path)){const q=pathById(path),gs=snapshot().g[path];
+    q.stages.forEach((st,i)=>sel.add(new Option(`${st.pct!=null&&gs.st[i].t!=null?fmtNum(gs.st[i].t)+' '+q.unit:st.l}${['done','implied'].includes(gs.st[i].status)?' (cleared)':''}`,i)));
+    sel.value=String(stage);
+  } else if(path==='pu'){
     // base-track stages are always loggable: clearing a later one implies the earlier ones
     const opts=PU.filter(s=>p.st[s.id].unlocked||BASE.includes(s.id));
     for(const s of opts){const o=new Option(`${unitTxt(s.t,s.u)} · ${stageName(s.id)}${p.st[s.id].cleared?' (cleared)':''}`,s.id);sel.add(o)}
@@ -780,6 +849,19 @@ function openSheet(path,stage,key){
 }
 function syncSheet(reset){
   const id=$('which').value;let t,u,title,cl,nc,hint;
+  $('saveRed').hidden=true;$('repsRow').hidden=true;$('sheet').classList.remove('qual','rehab');
+  if(!liveP(ctx.path)){const q=pathById(ctx.path),i=+id,st=q.stages[i],gs=snapshot().g[ctx.path],x=gs.st[i];
+    const num=st.v!=null||st.pct!=null||!!st.base;
+    $('sheet').classList.toggle('qual',!num);$('sheet').classList.toggle('rehab',!!q.rehab);
+    $('sheetTitle').textContent=`${q.name} · ${st.pct!=null&&x.t!=null?fmtNum(x.t)+' '+q.unit:st.l}`;
+    if(reset&&num)$('val').value=x.t!=null?fmtNum(x.t):(gs.best!=null?fmtNum(gs.best):'');
+    $('unit').textContent=q.unit||'';
+    if(q.reps&&st.r!=null){$('repsRow').hidden=false;if(reset)$('val2').value=st.r}
+    if(q.rehab){$('saveClean').textContent='Green · cleared';$('saveNot').textContent='Yellow · hold';$('saveRed').hidden=false}
+    else{$('saveClean').textContent=num?'Valid ✓':'Cleared ✓';$('saveNot').textContent='Not yet'}
+    $('hint').textContent=q.rehab?'Green: comfortable, clears the stage. Yellow: mild familiar discomfort, holds. Red: sharp pain or instability, pauses this path.'
+      :st.base?'Any valid measurement becomes your baseline.':num?(x.t!=null?`Target ${fmtNum(x.t)} ${q.unit}${st.r>1?` × ${st.r} reps`:''}`:'Log a baseline first'):'Mark it cleared when you can do it with good form.';
+    ctx.unit=q.unit||'';ctx.num=num;return}
   if(ctx.path==='pu'){const s=PU.find(x=>x.id===id);t=s.t;u=s.u;title=stageName(id);
     cl='Clean';nc='Not clean';hint=(s.fam==='chin'||s.fam==='c2b')?'Count stops at the first rep that isn’t clean.':'';}
   else if(id==='hs.wall'){const h=hsState();const c=hsCurrent(h);t=c&&c.stage==='hs.wall'&&c.t?c.t:(h.bestWall||20);u='s';title='Wall handstand';cl='Valid hold';nc='Not valid';hint='Chest to wall, toes light. Count full seconds.'}
@@ -793,12 +875,17 @@ function syncSheet(reset){
 let lastFocus=null;
 function closeSheet(){$('scrim').classList.remove('open');const sh=$('sheet');sh.classList.remove('open');sh.setAttribute('aria-hidden','true');sh.inert=true;ctx=null;
   if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
-function step(d){const v=Math.max(0,(parseInt($('val').value,10)||0)+d);$('val').value=v;sfx.tick()}
-function save(clean){
-  const value=parseInt($('val').value,10);
-  if(!(value>=0)){$('val').focus();return}
+function step(d){const u=ctx&&ctx.unit||'',inc=/kg/.test(u)?2.5:(u==='s'&&!liveP(ctx.path)&&parseFloat($('val').value)<15)?.1:1;
+  const v=Math.max(0,(parseFloat(String($('val').value).replace(',','.'))||0)+d*inc);$('val').value=fmtNum(+v.toFixed(2));sfx.tick()}
+function save(clean,body){
+  const gen=!liveP(ctx.path),q=gen&&pathById(ctx.path);
+  let value=parseFloat(String($('val').value).replace(',','.'));
+  if(gen&&!ctx.num)value=null;else if(!(value>=0)){$('val').focus();return}
+  if(!gen)value=Math.round(value);
+  if(q&&q.rehab){body=body||(clean?'g':'y');clean=body==='g'}
+  const reps=gen&&!$('repsRow').hidden?Math.max(1,parseInt($('val2').value,10)||1):undefined;
   const before=snapshot();
-  const a={id:uid(),path:ctx.path,stage:$('which').value,value,unit:ctx.unit,clean,video:$('vidChk').checked,clip:$('clip').value.trim()||undefined,at:Date.now()};
+  const a={id:uid(),path:ctx.path,stage:gen?+$('which').value:$('which').value,value,reps,body:q&&q.rehab?body:undefined,unit:ctx.unit,clean,video:$('vidChk').checked,clip:$('clip').value.trim()||undefined,at:Date.now()};
   DB.attempts.push(a);persist();
   const origin=document.querySelector(`[data-log="${ctx.path}"]`);
   closeSheet();
@@ -816,29 +903,33 @@ function verify(key,path,val){
 function celebrate(before,after,path,origin,undo){
   const added=[...after.keys].filter(k=>!before.keys.has(k));
   let tier='tap',msg='Logged';
-  const has=re=>added.some(k=>re.test(k));
+  const pausedNow=added.some(k=>k.startsWith('paused:')),prog=added.filter(k=>!k.startsWith('paused:'));
+  const has=re=>prog.some(k=>re.test(k));
   // tier detection, highest wins
-  if(has(/^pu:pu\.c5:done$/)||has(/^hs:goal:done$/)){tier='goal';}
-  else if(has(/^pu:pu\.(r1|r5|c1):done$/)||has(/^hs:L1:done$/)||has(/mastered$/)){tier='level'}
-  else if(added.length){tier=added.some(k=>/pending|cleanUnv|goal:pending/.test(k))?'pending':'stage'}
-  const lvlNow=path==='pu'?after.p.level:after.h.level;
+  if(has(/^pu:pu\.c5:done$/)||has(/^hs:goal:done$/)||has(/^g:.*:goal:done$/)){tier='goal';}
+  else if(has(/^pu:pu\.(r1|r5|c1):done$/)||has(/^hs:L1:done$/)||has(/mastered$/)||has(/^g:.*:level:done$/)){tier='level'}
+  else if(prog.length){tier=prog.some(k=>/pending|cleanUnv|goal:pending/.test(k))?'pending':'stage'}
+  const lvlNow=pathLevel(path,after),pName=(pathById(path)||{}).name||'';
   if(tier==='goal')msg='Goal completed';
-  else if(tier==='level')msg=`Level ${lvlNow} · ${path==='pu'?'Pull-up':'Handstand'}`;
+  else if(tier==='level')msg=`Level ${lvlNow} · ${pName}`;
   else if(tier==='pending')msg='Cleared — add your video to lock it in';
-  else if(tier==='stage'){const k=added[0];msg=/:(first|firstTry|row3|five|clean)$/.test(k)?`Mastery goal: ${GOALS.find(g=>k.endsWith(':'+g[0]))[1]}`:'Stage cleared'}
+  else if(tier==='stage'&&has(/^gate:/))msg='Gate passed · path unlocked';
+  else if(tier==='stage'){const k=prog[0];msg=/:(first|firstTry|row3|five|clean)$/.test(k)?`Mastery goal: ${GOALS.find(g=>k.endsWith(':'+g[0]))[1]}`:'Stage cleared'}
   // personal best
   let pb=false;
-  if(tier==='tap'){
+  if(tier==='tap'&&(path==='pu'||path==='hs')){
     const b=path==='pu'?before.p.best:{wall:before.h.bestWall,free:before.h.bestFree};
     const n=path==='pu'?after.p.best:{wall:after.h.bestWall,free:after.h.bestFree};
     pb=Object.keys(b).some(k=>b[k]>0&&n[k]>b[k]);
     if(pb){msg='New personal best';tier='pb'}
-  }
+  }else if(tier==='tap'&&after.g[path]){const b=before.g[path].best,n=after.g[path].best,down=pathById(path).dir==='down';
+    if(b!=null&&n!=null&&(down?n<b:n>b)){msg='New personal best';tier='pb'}}
+  if(pausedNow&&tier==='tap')msg='Path paused · a green check-in resumes it';
   // burst from the open panel, else from the path's glowing node in the tree, else from the centre
   const el=(trailPath&&$("trail").querySelector(".tr-node.cur .tr-med,.tr-node.pending .tr-med,.tr-node.done .tr-med"))||(panelPath&&$("panel").querySelector(".log-btn,.card"))||document.querySelector(`[data-cur="${path}"]`)||document.querySelector('[data-core]');
   const r=el.getBoundingClientRect();
   const x=r.left+r.width/2,y=r.top+r.height/2;
-  const col=path==='pu'?'#ff8a3d':'#3ddcff';
+  const col=(pathById(path)||{}).color||'#ff8a3d';
   // Kaizen: any real progress lights today (undo takes it back)
   if(tier!=='tap'){
     const d=dayOf(Date.now()),first=!DB.kaizen[d];DB.kaizen[d]=(DB.kaizen[d]||0)+1;persist();
@@ -850,11 +941,11 @@ function celebrate(before,after,path,origin,undo){
   sfx[tier]();
   haptic(tier);
   // pop the nodes (and mastery chips) that just changed
-  if(tier!=='tap')added.forEach(k=>{let id=k.split(':')[1];id={L1:'hs.w30',goal:'hs.goal',fbase:'hs.fbase'}[id]||id;
+  if(tier!=='tap')prog.forEach(k=>{const sp=k.split(':');let id=sp[0]==='g'?`${sp[1]}:${sp[2]}`:sp[1];id={L1:'hs.w30',goal:'hs.goal',fbase:'hs.fbase'}[id]||id;
     document.querySelector(`[data-k="${id}"]`)?.classList.add('pop');
     const m=k.match(/^hs:(hs\.f\d+):(\w+)$/);if(m)$('panel').querySelector(`[data-goal="${m[1]}:${m[2]}"]`)?.classList.add('pop')});
   toast(msg,undo);
-  meCheck(before.xp,xpOf(after.p,after.h),x,y,tier==='goal'?2700:tier==='level'?1900:700);
+  meCheck(before.xp,xpOf(after.p,after.h,after.g),x,y,tier==='goal'?2700:tier==='level'?1900:700);
   if(tier!=='tap')maybeSpawn(tier);
   $('announce').textContent=msg;
 }
@@ -930,13 +1021,13 @@ const fx={
   level(x,y,c,card,path){glow(card);ring(x,y,c,260);setTimeout(()=>ring(x,y,'#fff',200),120);
     burst(x,y,110,[c,'#fff','#ffd166'],{speed:12,life:80,size:4.5});coreBoom();
     const b=$('panel').querySelector('[data-badge]');if(b&&!RM.matches){b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}
-    const lv=path==='pu'?puState().level:hsState().level;
-    moment('level','Level up',`LV ${lv}`,path==='pu'?'Pull-up':'Handstand',c)},
+    const lv=pathLevel(path,snapshot());
+    moment('level','Level up',`LV ${lv}`,(pathById(path)||{}).name||'',c)},
   goal(x,y,c,card,path){glow(card);coreBoom();
     const W=innerWidth;for(let i=0;i<6;i++)setTimeout(()=>burst(W*(.1+.16*i),-10,40,[c,'#ffd166','#3fe08a','#fff','#ff6b9d'],{speed:5,grav:.12,life:160,size:6,spread:1.2,dir:Math.PI/2,shape:'conf'}),i*120);
     ring(innerWidth/2,innerHeight/2,'#ffd166',Math.max(innerWidth,innerHeight)*.7);
     burst(innerWidth/2,innerHeight/2,160,['#ffd166','#fff',c],{speed:14,life:90,size:5});
-    moment('goal','Goal completed',path==='pu'?'5 × C2B':'10 s × 5','Permanent marker on your path','#ffd166')},
+    moment('goal','Goal completed',path==='pu'?'5 × C2B':path==='hs'?'10 s × 5':(pathById(path)||{}).goal||'',(pathById(path)||{}).name||'Permanent marker on your path','#ffd166')},
 };
 
 /* ---------- toast ---------- */
@@ -954,14 +1045,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!
 /* ---------- results history: remove any result ---------- */
 let histPath=null;
 const histName={pu:'Pull-up results',hs:'Handstand results'};
+const attemptName=a=>liveP(a.path)?stageName(a.stage):((pathById(a.path)||{stages:[]}).stages[a.stage]||{}).l||'Result';
+const attemptVal=a=>liveP(a.path)?unitTxt(a.value,a.unit):fmtVal(a);
 function openHist(path){
   if(panelPath)closePanel();
-  histPath=path;$('histTitle').textContent=histName[path];
+  histPath=path;$('histTitle').textContent=histName[path]||`${(pathById(path)||{}).name} results`;
   const list=DB.attempts.filter(a=>a.path===path).slice().reverse().slice(0,60);
   $('histList').innerHTML=list.length?list.map(a=>{
-    const tag=a.clean?(a.video?'clean · video':'clean'):(a.stage==='hs.wall'?'not valid':'not clean');
+    const tag=a.body?({g:'green',y:'yellow',r:'red'}[a.body]+(a.video?' · video':'')):a.clean?(a.video?'clean · video':'clean'):(a.stage==='hs.wall'?'not valid':'not clean');
     const when=new Date(a.at).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-    return `<li><div class="w"><div>${esc(stageName(a.stage))} · <span class="num">${unitTxt(a.value,a.unit)}</span></div><div class="d">${esc(when)} · ${tag}</div></div><button data-rm="${a.id}" aria-label="Remove ${esc(stageName(a.stage))} ${unitTxt(a.value,a.unit)}">Remove</button></li>`}).join('')
+    return `<li><div class="w"><div>${esc(attemptName(a))} · <span class="num">${esc(attemptVal(a))}</span></div><div class="d">${esc(when)} · ${tag}</div></div><button data-rm="${a.id}" aria-label="Remove ${esc(attemptName(a))} ${esc(attemptVal(a))}">Remove</button></li>`}).join('')
     :'<li><div class="w d">No results yet.</div></li>';
   $('histList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeAttempt(b.dataset.rm));
   lastFocus=document.activeElement;
@@ -984,7 +1077,7 @@ function pruneVerified(){
 function removeAttempt(id){
   const i=DB.attempts.findIndex(x=>x.id===id);if(i<0)return;
   const a=DB.attempts[i];
-  if(!confirm(`Remove ${stageName(a.stage)} · ${unitTxt(a.value,a.unit)}? Stages and levels it earned are recalculated.`))return;
+  if(!confirm(`Remove ${attemptName(a)} · ${attemptVal(a)}? Stages and levels it earned are recalculated.`))return;
   DB.attempts.splice(i,1);const gone=pruneVerified();persist();render();const path=histPath;openHist(path);
   toast('Result removed',()=>{DB.attempts.splice(i,0,a);gone.forEach(([k,v])=>DB.verified[k]=v);persist();render();if(histPath)openHist(histPath)});
 }
@@ -994,49 +1087,66 @@ $('histClose').onclick=closeHist;
 // Catalog draft (discovery/Coach-catalog.md). Only pull-up and handstand are live; the rest are
 // not started or locked until their own build. Stage labels are proposals, not Didrik's results.
 const P=(id,name,goal,stages,o={})=>Object.assign({id,name,goal,stages},o);
+// Stage helpers: Q qualitative, Bs baseline, K load × reps, C added load × reps, N number, Rp reps, Pc percent of baseline
+const Q=l=>({l}),Bs={l:'Baseline',base:1},
+  K=(v,r=1)=>({v,r,l:`${v} kg${r>1?` × ${r}`:''}`}),
+  C=(v,r)=>({v,r,l:v?`+${v} kg × ${r}`:`${r} reps`}),
+  N=(v,u)=>({v,l:`${v}${u}`}),
+  Rp=n=>({v:n,l:`${n} rep${n>1?'s':''}`}),
+  Pc=f=>({pct:f,l:`${f>0?'+':''}${Math.round(f*100)} %`});
 const SECTORS=[
  {id:'str',name:'Strength',color:'#ff4d5e',paths:[
-  P('s.press','Strict military press','80 kg × 1',['60 kg','65 kg','70 kg','75 kg','80 kg']),
-  P('s.squat','ATG high-bar squat','150 kg × 1',['100 kg','110 kg','120 kg','135 kg','150 kg'],{gate:'Back, hip and trunk gate tests'}),
-  P('s.dl','Conventional deadlift','200 kg × 1',['100 kg','140 kg','160 kg','180 kg','200 kg'],{gate:'Back and hip gate tests'}),
-  P('s.rdl','Romanian deadlift','160 kg × 5',['100 × 8','120 × 6','140 × 5','150 × 5','160 × 5']),
-  P('s.incline','Incline DB press','40 kg × 8',['25 kg','30 kg','32.5 kg','35 kg','40 kg']),
-  P('s.push','Push press','100 kg × 1',['80 kg','85 kg','90 kg','95 kg','100 kg']),
-  P('s.bench','Bench press','120 kg × 1',['80 kg','90 kg','100 kg','110 kg','120 kg'])]},
+  P('s.press','Strict military press','80 kg × 1',[K(60),K(65),K(70),K(75),K(80)],{unit:'kg',reps:1}),
+  P('s.squat','ATG high-bar squat','150 kg × 1',[K(100),K(110),K(120),K(135),K(150)],{unit:'kg',reps:1,gate:'Symptom-free back circuit (5 squats, 5 hip hinges, 5 bird dogs and 5 reverse lunges per side), plus a comfortable 30 s deep squat hold'}),
+  P('s.dl','Conventional deadlift','200 kg × 1',[K(100),K(140),K(160),K(180),K(200)],{unit:'kg',reps:1,gate:'Symptom-free back circuit, plus 10 pain-free Romanian deadlifts at 60 kg'}),
+  P('s.rdl','Romanian deadlift','160 kg × 5',[K(100,8),K(120,6),K(140,5),K(150,5),K(160,5)],{unit:'kg',reps:1}),
+  P('s.incline','Incline DB press','40 kg × 8 per hand',[K(25,8),K(30,8),K(32.5,8),K(35,8),K(40,8)],{unit:'kg',reps:1}),
+  P('s.push','Push press','100 kg × 1',[K(80),K(85),K(90),K(95),K(100)],{unit:'kg',reps:1}),
+  P('s.bench','Bench press','120 kg × 1',[K(80),K(90),K(100),K(110),K(120)],{unit:'kg',reps:1})]},
  {id:'bw',name:'Bodyweight',color:'#ff8a3d',paths:[
-  P('pu','Pull-up','5 strict chest-to-bar',[],{live:true,color:'#ff8a3d'}),
-  P('hs','Handstand','10 s free, 5 of 5 clean',[],{live:true,color:'#3ddcff'}),
-  P('b.chin','Weighted chin-up','+30 kg × 5',['5 reps','8 reps','10 reps','+10 kg','+20 kg','+30 kg']),
-  P('b.mu','Strict muscle-up','8 reps',['High pull','Assisted','1 rep','3 reps','5 reps','8 reps'],{needs:'pu',lock:'Opens when the pull-up goal is completed'}),
-  P('b.pistol','Pistol squat','10 per leg',['Assisted','1 rep','3 reps','5 reps','10 reps'],{gate:'Ankle, hip and foot-control gate tests'})]},
+  P('b.mu','Strict muscle-up','8 reps',[Q('High pull'),Q('Assisted transition'),Rp(1),Rp(3),Rp(5),Rp(8)],{unit:'reps',parent:'pu'}),
+  P('pu','Pull-up','5 strict chest-to-bar',[],{live:true,color:'#ff8a3d',branches:['b.mu','b.wpu','b.oap']}),
+  P('b.wpu','Weighted pull-up','+30 kg × 5',[C(5,5),C(10,5),C(15,5),C(20,5),C(30,5)],{unit:'kg added',reps:1,parent:'pu',sugg:1}),
+  P('b.oap','One-arm pull-up','1 rep per arm',[Q('Archer × 3 per side'),Q('Typewriter × 3 per side'),Q('Assisted one-arm × 3'),Q('5 s one-arm negative'),Q('1 rep per arm')],{parent:'pu',sugg:1}),
+  P('b.chin','Weighted chin-up','+30 kg × 5',[C(0,5),C(0,8),C(0,10),C(10,5),C(20,5),C(30,5)],{unit:'kg added',reps:1}),
+  P('b.press','Press to handstand','1 freestanding press',[Q('Pike compression 10 s'),Q('Elevated straddle press'),Q('5 s press negative'),Q('Wall-assisted press'),Q('1 freestanding press')],{parent:'hs',sugg:1}),
+  P('hs','Handstand','10 s free, 5 of 5 clean',[],{live:true,color:'#3ddcff',branches:['b.press','b.hspu']}),
+  P('b.hspu','Handstand push-up','1 freestanding HSPU',[Q('Pike push-up × 8'),Q('Elevated pike × 8'),Q('Wall HSPU × 1'),Q('Wall HSPU × 5'),Q('1 freestanding HSPU')],{parent:'hs',sugg:1}),
+  P('b.pistol','Pistol squat','10 per leg',[Q('Assisted'),Rp(1),Rp(3),Rp(5),Rp(10)],{unit:'reps per leg',gate:'Knee-to-wall at least 10 cm on both sides, plus 10 controlled step-downs from 20 cm per side'}),
+  P('b.lsit','L-sit to V-sit','5 s V-sit',[Q('Tuck sit 10 s'),Q('L-sit 10 s'),Q('L-sit 20 s'),Q('V-sit 5 s')],{sugg:1}),
+  P('b.lever','Tuck front lever','One-leg lever 5 s',[Q('Tuck 5 s'),Q('Tuck 10 s'),Q('Advanced tuck 5 s'),Q('Advanced tuck 10 s'),Q('One-leg 5 s')],{sugg:1})]},
  {id:'mob',name:'Mobility',color:'#2fd6b0',paths:[
-  P('m.ankle','Ankle dorsiflexion','14 cm per side',['Baseline','10 cm','12 cm','14 cm']),
-  P('m.hiprot','Hip rotation','30° IR · 40° ER',['Baseline','15°','20°','25°','30°']),
-  P('m.hipext','Hip extension','15° per side',['Supported','Active','5°','10°','15°']),
-  P('m.slr','Straight-leg raise','90° per side',['60°','70°','80°','90°']),
-  P('m.squat','Deep resting squat','180 s',['Supported','15 s','30 s','60 s','120 s','180 s']),
-  P('m.overhead','Overhead reach','170–180°',['Supine','Wall slide','Unsupported','Light loaded']),
-  P('m.pancake','Pancake fold','Chest to floor',['Upright','60°','45°','30°','15°','Floor']),
-  P('m.bridge','Gymnastics bridge','30 s hold',['Thoracic','Hip extension','Elevated hands','10 s','30 s'],{gate:'Shoulder stability assessment first'})]},
+  P('m.ankle','Ankle dorsiflexion','14 cm per side',[Bs,N(10,' cm'),N(12,' cm'),N(14,' cm')],{unit:'cm'}),
+  P('m.hiprot','Hip rotation','30° internal rotation',[Bs,N(15,'°'),N(20,'°'),N(25,'°'),N(30,'°')],{unit:'° IR'}),
+  P('m.hipext','Hip extension','15° per side',[Q('Supported'),Q('Active'),N(5,'°'),N(10,'°'),N(15,'°')],{unit:'°'}),
+  P('m.slr','Straight-leg raise','90° per side',[N(60,'°'),N(70,'°'),N(80,'°'),N(90,'°')],{unit:'°'}),
+  P('m.squat','Deep resting squat','180 s',[Q('Supported'),N(15,' s'),N(30,' s'),N(60,' s'),N(120,' s'),N(180,' s')],{unit:'s'}),
+  P('m.overhead','Overhead reach','Light loaded overhead',[Q('Supine'),Q('Wall slide'),Q('Unsupported'),Q('Light loaded')]),
+  P('m.pancake','Pancake fold','Chest to floor',[Q('Upright'),N(60,'°'),N(45,'°'),N(30,'°'),N(15,'°'),Q('Chest to floor')],{unit:'° torso',dir:'down'}),
+  P('m.bridge','Gymnastics bridge','30 s hold',[Q('Thoracic'),Q('Hip extension'),Q('Elevated hands'),N(10,' s'),N(30,' s')],{unit:'s',gate:'Shoulder stability check with a physio or coach'})]},
  {id:'reh',name:'Rehab',color:'#a78bfa',paths:[
-  P('r.scap','Scapular control','Smooth, symptom-free overhead',['Serratus reach','Wall slide','Unsupported','Light resisted','Automatic']),
-  P('r.shoulder','Shoulder stability','90 % symmetry + clearance',['Isometrics','Isotonic','Elevated','Perturbation','Sport-specific']),
-  P('r.wrist','Wrist load tolerance','Front rack + stunts',['Pain-free','Isometrics','Strengthening','Front rack','Stunt support']),
-  P('r.elbow','Elbow-flexor tolerance','Symptom-free, all grips',['Isometrics','Light','Moderate','Heavy']),
-  P('r.pulling','Pronated pulling','3 × 5 symptom-free',['Pulldown','Assisted','1–2 clean','3 × 3','3 × 5']),
-  P('r.back','Lower-back tolerance','Unrestricted training',['Daily','Circuit','Light','Moderate','Unrestricted']),
-  P('r.glute','Glute and hip capacity','15 clean reps per side',['8 reps','12 reps','15 reps','Loaded']),
-  P('r.trunk','Trunk control','Dead bug · side plank · bird dog',['Short lever','Full lever','Resisted','Integrated']),
-  P('r.foot','Right-foot control','10 step-downs from 20 cm',['30 s balance','10 low','10 from 20 cm','Loaded'])]},
+  P('r.scap','Scapular control','Smooth, symptom-free overhead',[Q('Serratus reach'),Q('Wall slide'),Q('Unsupported'),Q('Light resisted'),Q('Automatic')],{rehab:1}),
+  P('r.shoulder','Shoulder stability','90 % symmetry + clearance',[Q('Isometrics'),Q('Isotonic'),Q('Elevated'),Q('Perturbation'),Q('Sport-specific')],{rehab:1}),
+  P('r.wrist','Wrist load tolerance','Front rack + stunts',[Q('Pain-free'),Q('Isometrics'),Q('Strengthening'),Q('Front rack'),Q('Stunt support')],{rehab:1}),
+  P('r.elbow','Elbow-flexor tolerance','Symptom-free, all grips',[Q('Isometrics'),Q('Light'),Q('Moderate'),Q('Heavy')],{rehab:1}),
+  P('r.pulling','Pronated pulling','3 × 5 symptom-free',[Q('Pain-free pulldown'),Q('Assisted pull-up'),Q('1–2 clean reps'),Q('3 × 3'),Q('3 × 5')],{rehab:1}),
+  P('r.back','Lower-back tolerance','Unrestricted training',[Q('Daily movement'),Q('Circuit'),Q('Light loading'),Q('Moderate loading'),Q('Unrestricted')],{rehab:1}),
+  P('r.glute','Glute and hip capacity','15 clean reps per side',[Rp(8),Rp(12),Rp(15),Q('Loaded')],{rehab:1,unit:'reps per side'}),
+  P('r.trunk','Trunk control','Dead bug · side plank · bird dog',[Q('Short lever'),Q('Full lever'),Q('Resisted'),Q('Integrated')],{rehab:1}),
+  P('r.foot','Right-foot control','10 step-downs from 20 cm',[Q('30 s balance'),Q('10 low step-downs'),Q('10 from 20 cm'),Q('Loaded')],{rehab:1}),
+  P('r.nordic','Nordic curl','5 full reps',[Q('3 s negative'),Q('5 s negative'),Q('1 full rep'),Q('3 full reps'),Q('5 full reps')],{rehab:1,sugg:1}),
+  P('r.copen','Copenhagen plank','60 s per side',[N(15,' s'),N(30,' s'),N(45,' s'),N(60,' s')],{rehab:1,sugg:1,unit:'s per side'})]},
  {id:'exp',name:'Explosive',color:'#5b8cff',paths:[
-  P('e.vert','Vertical jump','Target to set',['Baseline','Stage 2','Stage 3','Goal']),
-  P('e.broad','Broad jump','Target to set',['Baseline','Stage 2','Stage 3','Goal']),
-  P('e.sprint','20 m sprint','Target to set',['Baseline','Stage 2','Stage 3','Goal']),
-  P('e.box','Box jump','Target to set',['Baseline','Stage 2','Stage 3','Goal'])]},
+  P('e.vert','Vertical jump','+15 % on your baseline',[Bs,Pc(.05),Pc(.1),Pc(.15)],{unit:'cm'}),
+  P('e.broad','Broad jump','+15 % on your baseline',[Bs,Pc(.05),Pc(.1),Pc(.15)],{unit:'cm'}),
+  P('e.sprint','20 m sprint','10 % faster than your baseline',[Bs,Pc(-.03),Pc(-.06),Pc(-.1)],{unit:'s',dir:'down'}),
+  P('e.box','Box jump','+15 % on your baseline',[Bs,Pc(.05),Pc(.1),Pc(.15)],{unit:'cm'})]},
 ];
 const ALL=[];
 const R0=50,L=250,TW=0.32;
-const nodeR=(p,i)=>R0+(L-R0)*(i+1)/nodeCount(p);
+const LP=185; // parents with branches end here, and their branches fork outward from that tip
+const nodeR=(p,i)=>R0+(lenOf(p)-R0)*(i+1)/nodeCount(p);
+const lenOf=p=>p.branches?LP:L;
 let SLOT=0;
 (function layout(){const n=SECTORS.reduce((a,s)=>a+s.paths.length,0)+SECTORS.length;SLOT=2*Math.PI/n;let i=.5;
   for(const s of SECTORS){const a0=i;for(const p of s.paths){p.theta=i*SLOT;p.sector=s;p.color=p.color||s.color;ALL.push(p);i++}s.mid=(a0+i-1)/2*SLOT;i++}
@@ -1047,7 +1157,12 @@ const ang=(p,r)=>p.theta-Math.PI/2+TW*(r-R0)/300;
 const pt=(p,r)=>{const a=ang(p,r);return [r*Math.cos(a),r*Math.sin(a)]};
 const nodeCount=p=>p.id==='pu'?PU.length:p.id==='hs'?9:p.stages.length;
 const pathLen=p=>L;
-const isLocked=(p,s)=>p.needs==='pu'?!s.p.goalDone:!!p.gate;
+// a branch is a quadratic curve from the parent's tip out to its own place on the outer ring
+function bez(p,t){const P0=pt(pathById(p.parent),LP),Cc=pt(p,LP+(L-LP)*.3),E=pt(p,L),u=1-t;
+  return [u*u*P0[0]+2*u*t*Cc[0]+t*t*E[0],u*u*P0[1]+2*u*t*Cc[1]+t*t*E[1]]}
+const posAt=(p,t)=>p.parent?bez(p,t):pt(p,R0+(lenOf(p)-R0)*t);
+const nodePos=(p,i)=>posAt(p,(i+1)/nodeCount(p));
+const isLocked=(p,s)=>p.live?false:!!(s.g&&s.g[p.id]&&s.g[p.id].locked);
 function nodesOf(p,s){
   if(p.id==='pu'){let cur=false;return PU.map(st=>{const x=s.p.st[st.id].status;
     let c={done:'done',implied:'implied',pending:'pending'}[x]||'future';
@@ -1055,17 +1170,21 @@ function nodesOf(p,s){
     return {c,tier:st.tier||'',key:st.id}})}
   if(p.id==='hs'){const keys=['hs.wbase','hs.w3','hs.w20','hs.w30','hs.fbase','hs.f3','hs.f6','hs.f10','hs.goal'];
     return hsPips(s.h).map((x,i)=>({c:x.cur&&!s.h.goalDone?'cur':(x.c||'future'),tier:x.goal?'goal':x.lvl?'level':'',key:keys[i]}))}
-  const lock=isLocked(p,s);return p.stages.map((l,i)=>({c:lock?'lock':'future',tier:i===p.stages.length-1?'goal':'',key:p.id+'.'+i}))
+  const g=s.g[p.id];
+  // only paths you have started (or chosen as focus) glow at their current stage; the rest wait quietly
+  const started=g.attempts.length>0||(p.parent&&DB.focus&&DB.focus[p.parent]===p.id);
+  return g.st.map((x,i)=>({c:x.status==='lock'?'lock':(i===g.cur&&!g.paused&&started)?'cur':{done:'done',implied:'implied',pending:'pending'}[x.status]||'future',tier:x.tier,key:`${p.id}:${i}`}))
 }
-function spokeD(p,r1){let d='';for(let r=R0;r<=r1+.1;r+=6){const [x,y]=pt(p,Math.min(r,r1));d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d}
+function spokeD(p,t1){let d='';const steps=Math.max(4,Math.ceil(t1*34));for(let k=0;k<=steps;k++){const [x,y]=posAt(p,t1*k/steps);d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d}
+let HIT=[]; // sampled points of every path, for forgiving tap hit-testing
 function nodeSvg(p,n,i){
-  const [x,y]=pt(p,nodeR(p,i)),col=p.color;
+  const [x,y]=nodePos(p,i),col=p.color;
   const fill={done:col,implied:col,pending:'#ffd166',cur:'#fff',future:'#141826',lock:'#11141c'}[n.c];
   const stroke=n.c==='lock'?'#5d6478':n.c==='pending'?'#ffd166':col;
   const extra=n.c==='implied'?' fill-opacity=".45"':n.c==='lock'?' stroke-dasharray="2 2"':n.c==='future'?' stroke-opacity=".6"':'';
   const goalDone=n.tier==='goal'&&n.c==='done';
   const shape=n.tier==='goal'?`<circle r="8.5" fill="${goalDone?'#ffd166':fill}" stroke="${goalDone?'#ffd166':stroke}" stroke-width="2.2"${extra}/>`
-    :n.tier==='level'?`<rect x="-5.5" y="-5.5" width="11" height="11" rx="2" transform="rotate(${(ang(p,nodeR(p,i))*180/Math.PI+45).toFixed(1)})" fill="${fill}" stroke="${stroke}" stroke-width="2"${extra}/>`
+    :n.tier==='level'?`<rect x="-5.5" y="-5.5" width="11" height="11" rx="2" transform="rotate(${(Math.atan2(y,x)*180/Math.PI+45).toFixed(1)})" fill="${fill}" stroke="${stroke}" stroke-width="2"${extra}/>`
     :`<circle r="${n.c==='cur'?5.5:4.6}" fill="${fill}" stroke="${stroke}" stroke-width="${n.c==='cur'?3:1.6}"${extra}/>`;
   const pulse=n.c==='cur'?`<circle class="pulse" r="9" stroke="${col}"/>`:'';
   // glossy sphere highlight gives lit nodes depth
@@ -1077,21 +1196,26 @@ const LOCK_ICON='<path d="M-3.5 -1v-2.2a3.5 3.5 0 0 1 7 0V-1" fill="none" stroke
 function drawTree(s){
   const lit=!!DB.kaizen[dayOf(Date.now())];
   let g=[100,175,250].map(r=>`<circle class="ring" r="${r}"/>`).join('');
-  for(const sec of SECTORS){const R=L+42,a=sec.mid-Math.PI/2+TW*(R-R0)/300,x=Math.max(-238,Math.min(238,R*Math.cos(a))),y=R*Math.sin(a);
-    g+=`<text class="sec-lbl" x="${x.toFixed(0)}" y="${y.toFixed(0)}" fill="${sec.color}" text-anchor="middle" dominant-baseline="middle">${sec.name}</text>`}
+  HIT=[];
   ALL.forEach((p,pi)=>{
-    const nodes=nodesOf(p,s),lock=nodes[0].c==='lock',len=pathLen(p);
+    const nodes=nodesOf(p,s),lock=nodes[0].c==='lock',n=nodes.length;
+    for(let k=0;k<=24;k++){const [x,y]=posAt(p,k/24);HIT.push({id:p.id,x,y})}
+    const gs=s.g&&s.g[p.id],paused=gs&&gs.paused,unfocused=p.parent&&DB.focus&&DB.focus[p.parent]&&DB.focus[p.parent]!==p.id,focused=p.parent&&DB.focus&&DB.focus[p.parent]===p.id;
     let lastLit=-1;nodes.forEach((n,i)=>{if(['done','implied','pending'].includes(n.c))lastLit=i});
-    const status=p.live?`${nodes.filter(n=>['done','implied','pending'].includes(n.c)).length} of ${nodes.length} stages`:lock?'locked':'not started';
-    let h=`<g class="path${p.live?' live':''}" data-path="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${p.sector.name}, ${status}" style="--d:${(pi*18)}ms">`;
-    h+=`<path class="sp${lock?' sp-lock':''}" stroke="${p.color}" d="${spokeD(p,len)}"/>`;
-    if(lastLit>=0)h+=`<path class="sp-lit" stroke="${p.color}" d="${spokeD(p,nodeR(p,lastLit))}" filter="url(#glow)"/>`;
+    const doneN=nodes.filter(x=>['done','implied','pending'].includes(x.c)).length;
+    const status=lock?'locked':paused?'paused after a red check-in':doneN?`${doneN} of ${n} stages`:'not started';
+    let h=`<g class="path${p.live?' live':''}${unfocused?' unfocused':''}${focused?' focused':''}${paused?' paused':''}" data-path="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${p.sector.name}, ${status}" style="--d:${(pi*18)}ms">`;
+    h+=`<path class="sp${lock?' sp-lock':''}" stroke="${paused?'#ff6b6b':p.color}" d="${spokeD(p,1)}"/>`;
+    if(lastLit>=0){const dd=spokeD(p,(lastLit+1)/n);h+=`<path class="sp-lit" stroke="${p.color}" d="${dd}" filter="url(#glow)"/><path class="sp-flow" d="${dd}"/>`}
     h+=nodes.map((n,i)=>nodeSvg(p,n,i)).join('');
-    if(lock){const [x,y]=pt(p,R0-2);h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${LOCK_ICON}</g>`}
-    const [lx,ly]=pt(p,len+13);
-    h+=`<text class="p-lbl${p.live?' live':''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(lx)<25?'middle':lx>0?'start':'end'}" dominant-baseline="middle">${esc(p.name)}</text></g>`;
+    if(lock){const [x,y]=p.parent?posAt(p,.08):pt(p,R0-2);h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${LOCK_ICON}</g>`}
+    if(p.sugg){const [sx,sy]=posAt(p,1);h+=`<circle class="sugg-dot" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="12"/>`}
+    const [lx,ly]=p.branches?pt(p,LP*.62):pt(p,L+13);
+    h+=`<text class="p-lbl${p.live?' live':''}${p.branches?' mid':''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(lx)<25?'middle':lx>0?'start':'end'}" dominant-baseline="middle">${esc(p.name)}</text></g>`;
     g+=h;
   });
+  for(const sec of SECTORS){const R=L+42,a=sec.mid-Math.PI/2+TW*(R-R0)/300,x=Math.max(-238,Math.min(238,R*Math.cos(a))),y=R*Math.sin(a);
+    g+=`<text class="sec-lbl" x="${x.toFixed(0)}" y="${y.toFixed(0)}" fill="${sec.color}" text-anchor="middle" dominant-baseline="middle">${sec.name}</text>`}
   const me=meLevel(s.xp),C=2*Math.PI*37;
   g+=`<g class="core${lit?' lit':''}" data-core><circle class="core-halo" r="44"/>
     <circle r="37" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
@@ -1137,10 +1261,9 @@ tree.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,
 function treeTap(cx,cy){
   const u=toUser(cx,cy),wx=(u.x-view.x)/view.s,wy=(u.y-view.y)/view.s,r=Math.hypot(wx,wy);
   if(r<40){tweenView({s:1,x:0,y:0});return}
-  const th=Math.atan2(wy,wx);let best=null;
-  for(const p of ALL){if(r>pathLen(p)+30)continue;let d=th-ang(p,Math.max(r,R0));d=Math.atan2(Math.sin(d),Math.cos(d));
-    if(Math.abs(d)<SLOT*.75&&(!best||Math.abs(d)<best.d))best={p,d:Math.abs(d)}}
-  if(best)openTrail(best.p.id,cx,cy);
+  const m=tree.getScreenCTM(),k=(m?m.a:1)*view.s,thr=24/k;let best=null;
+  for(const q of HIT){const d=Math.hypot(q.x-wx,q.y-wy);if(d<thr&&(!best||d<best.d))best={id:q.id,d}}
+  if(best)openTrail(best.id,cx,cy);
 }
 $('recenter').onclick=()=>tweenView({s:1,x:0,y:0});
 addEventListener('resize',()=>applyView());
@@ -1259,13 +1382,16 @@ $('mys').addEventListener('click',e=>{if(e.target===$('mys'))closeMys()});
 /* ---------- you: an overall level fed by XP from everything ---------- */
 // XP is recomputed from the record every time, so Undo and removed results take it back automatically.
 const XP={stage:20,base:10,mastery:30,level:100,goal:300,kaizen:15};
-function xpOf(p,h){
+function xpOf(p,h,g){
   let xp=0;
   for(const st of PU){const x=p.st[st.id].status;if(x==='done'||x==='pending')xp+=XP.stage;if(x==='done'&&st.tier==='level')xp+=XP.level;if(x==='done'&&st.tier==='goal')xp+=XP.goal}
   if(h.w['hs.wbase'])xp+=XP.base;for(const k of ['hs.w3','hs.w20','hs.w30'])if(h.w[k])xp+=XP.stage;
   if(h.wallDone&&h.l1v)xp+=XP.level;if(h.fbase)xp+=XP.base;
   for(const f of FREE){const x=h.free[f.id];xp+=XP.mastery*x.count;if(x.mastered)xp+=XP.level}
   if(h.goalDone)xp+=XP.goal;
+  if(g)for(const id in g){const x=g[id],q=pathById(id);
+    x.st.forEach((y,i)=>{if(y.status==='done'||y.status==='pending')xp+=q.stages[i].base?XP.base:XP.stage;if(y.status==='done'&&y.tier==='level')xp+=XP.level;if(y.status==='done'&&y.tier==='goal')xp+=XP.goal});
+    if(q.gate&&DB.gates&&DB.gates[id])xp+=50}
   xp+=XP.kaizen*Object.keys(DB.kaizen||{}).length;
   xp+=((DB.mystery&&DB.mystery.done)||[]).reduce((a,m)=>a+(m.won?m.xp:Math.round(m.xp*.2)),0);
   return xp;
@@ -1290,7 +1416,9 @@ const ICON={check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
   star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.8 6.3 20.1l1.5-6.5-5-4.4 6.6-.6z"/></svg>',
   lock:'<svg viewBox="-6 -5 12 12">'+LOCK_ICON+'</svg>'};
 const fmtDay=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
-function evidence(a){return a?`${fmtDay(a.at)} · ${unitTxt(a.value,a.unit)}${a.video?' · video':''}`:''}
+function fmtVal(a){return a.value==null?(a.body==='g'?'green':'cleared'):`${fmtNum(a.value)} ${a.unit||''}${a.reps>1?` × ${a.reps}`:''}`.replace(/\s+/g,' ').trim()}
+const liveP=id=>id==='pu'||id==='hs';
+function evidence(a){return a?`${fmtDay(a.at)} · ${liveP(a.path)?unitTxt(a.value,a.unit):fmtVal(a)}${a.video?' · video':''}`:''}
 function trailNodes(p,s){
   if(p.id==='pu'){
     const ps=s.p,cur=ps.goalDone?null:(ps.open[0]||{}).id,fam=id=>PU.find(x=>x.id===id).fam;
@@ -1320,9 +1448,15 @@ function trailNodes(p,s){
       {tier:'goal',verify:h.goalReady&&!h.goalDone?['hs.goal','hs','']:null}));
     for(const o of out){if(o.state==='cur'){o.sub=c?(c.sub||''):'';o.log={path:'hs',stage:c?c.stage:'hs.f10',key:c?c.key:'hs.f10'};if(c&&c.t!=null&&o.key!=='hs.goal')o.title=`${c.t} s ${c.label.toLowerCase()}`}}
     return out}
-  const lock=isLocked(p,s);
-  return p.stages.map((l,i)=>({key:p.id+'.'+i,tier:i===p.stages.length-1?'goal':'',state:lock?'lock':'future',
-    kick:i===p.stages.length-1?'Goal':i===0?'Start':`Stage ${i+1}`,title:i===p.stages.length-1?p.goal:l,evid:i===0&&lock?(p.needs==='pu'?p.lock:`Gate: ${p.gate}`):''}))
+  const g=s.g[p.id];
+  return p.stages.map((st,i)=>{const x=g.st[i],num=st.v!=null||st.pct!=null||!!st.base;
+    const state=x.status==='lock'?'lock':(i===g.cur&&!g.paused)?'cur':{done:'done',implied:'implied',pending:'pending'}[x.status]||'future';
+    return {key:`${p.id}:${i}`,tier:x.tier,state,kick:x.tier==='goal'?'Goal':x.tier==='level'?'Level 1':`Stage ${i+1}`,
+      title:st.pct!=null&&x.t!=null?`${fmtNum(x.t)} ${p.unit}`:st.l,
+      evid:x.status==='implied'?'Implied by a later stage':x.status==='pending'?'Cleared · waiting for your video':x.hit?evidence(x.hit):(i===0&&g.lockReason&&g.lockReason!=='gate'?g.lockReason:''),
+      verify:x.status==='pending'?[`${p.id}:${i}`,p.id,'']:null,
+      sub:state==='cur'?(st.base?'Any valid measurement sets your starting point':num?(x.t!=null?`Target ${fmtNum(x.t)} ${p.unit}${st.r>1?` × ${st.r}`:''}`:'Log a baseline first'):'Clear it when you can do it with good form'):'',
+      log:state==='cur'?{path:p.id,stage:i}:null}})
 }
 function trailNodeHtml(n,i,x,y,W){
   const side=n.state==='cur'?'stack':x<W/2?'right':'left';
@@ -1335,11 +1469,29 @@ function trailNodeHtml(n,i,x,y,W){
   if(side==='stack'){cardW=Math.min(W-2*M,340);const left=Math.max(M,Math.min(W-M-cardW,x-cardW/2));style=`left:${left}px;width:${cardW}px`;medStyle=` style="margin-left:${(x-left-33).toFixed(1)}px"`}
   else if(side==='right'){cardW=W-(x+r+12)-M;style=`left:${x-r}px`}
   else{cardW=x-r-12-M;style=`right:${W-x-r}px`}
-  return `<div class="tr-node ${side} ${n.state} ${n.tier}" data-k="${n.key}" data-x="${x}" style="${style}"${n.state==='cur'?` data-cur="${trailPath}"`:''}>
+  return `<div class="tr-node ${side} ${n.state==="lock"?"locked":n.state} ${n.tier}" data-k="${n.key}" data-x="${x}" style="${style}"${n.state==='cur'?` data-cur="${trailPath}"`:''}>
     <div class="tr-med"${medStyle}>${med}</div>
     <div class="tr-card" style="max-width:${Math.max(120,cardW).toFixed(0)}px${side==='stack'?';width:100%':''}"><div class="k">${esc(n.kick)}</div><div class="t">${esc(n.title)}</div>${n.sub?`<div class="e">${esc(n.sub)}</div>`:''}${n.evid?`<div class="e${evClass}">${esc(n.evid)}</div>`:''}${chips}${ver}</div>
   </div>`;
 }
+function trailFoot(p,s,cn){
+  if(p.live)return (cn&&cn.log?`<button class="log-btn" data-log="${cn.log.path}" data-stage="${cn.log.stage}"${cn.log.key?` data-key="${cn.log.key}"`:''}>Log ${esc(cn.title)}</button>`:`<div class="note">Goal completed on this path.</div>`)+`<button class="hist-btn" data-hist="${p.id}">Results</button>`;
+  const g=s.g[p.id];
+  if(g.locked)return g.lockReason==='gate'
+    ?`<div class="gate-card"><b>Gate test</b><span>${esc(p.gate)}</span><button class="gate-btn" data-gate="${p.id}">I passed the gate test ✓</button></div>`
+    :`<p class="note">${esc(g.lockReason)}. You can pick it as your focus then.</p>`;
+  const st=p.stages[g.cur],x=g.st[g.cur];
+  const title=st?(st.pct!=null&&x.t!=null?`${fmtNum(x.t)} ${p.unit}`:st.l):'';
+  const focusBtn=p.parent&&!(DB.focus&&DB.focus[p.parent]===p.id)?`<button class="hist-btn focus-btn" data-focus="${p.id}">Make focus</button>`:'';
+  return (g.paused?'<div class="paused-note">Paused after a red check-in. Log a green session to resume.</div>':'')
+    +(g.cur>=0?`<button class="log-btn" data-log="${p.id}" data-stage="${g.cur}">Log ${esc(title)}</button>`:`<div class="note">Goal completed on this path.</div>`)
+    +`<button class="hist-btn" data-hist="${p.id}">Results</button>`+focusBtn;
+}
+function passGate(id){const q=pathById(id);if(!confirm(`Gate test for ${q.name}:\n\n${q.gate}\n\nDid you pass it?`))return;
+  const before=snapshot();DB.gates=DB.gates||{};DB.gates[id]=Date.now();persist();const after=render();
+  celebrate(before,after,id,null,()=>{delete DB.gates[id];persist();render()})}
+function setFocus(id){const q=pathById(id);DB.focus=DB.focus||{};DB.focus[q.parent]=id;persist();render();sfx.pb();haptic('stage');toast(`Focus set: ${q.name}`);
+  const r=document.querySelector(`[data-path="${id}"]`);if(r&&!trailPath){const b=r.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,40,[q.color,'#fff'],{speed:7,life:50})}}
 function fillTrail(id,s,jump){
   const p=pathById(id),nodes=trailNodes(p,s),sc=$('trScroll');
   const W=Math.min(560,sc.clientWidth||innerWidth),PT=40,PB=60;
@@ -1369,14 +1521,12 @@ function fillTrail(id,s,jump){
     <defs><filter id="trGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`;
   track.style.height=H+'px';track.insertAdjacentHTML('afterbegin',svg);
   const t=$('trail');t.style.setProperty('--accent',col);
-  $('trSec').textContent=p.sector.name+(p.live?'':isLocked(p,s)?' · locked':' · draft');$('trailTitle').textContent=p.name;
-  const lv=id==='pu'?s.p.level:id==='hs'?s.h.level:0,doneN=nodes.filter(n=>['done','implied','pending'].includes(n.state)).length;
+  const gs=s.g[id];
+  $('trSec').textContent=p.sector.name+(p.sugg?' · suggested':'')+(gs&&gs.locked?' · locked':'')+(gs&&gs.paused?' · paused':'')+(p.parent&&DB.focus&&DB.focus[p.parent]===id?' · focus':'');$('trailTitle').textContent=p.name;
+  const lv=pathLevel(id,s),doneN=nodes.filter(n=>['done','implied','pending'].includes(n.state)).length;
   $('trBadge').innerHTML=`LV <b class="num">${lv}</b><span class="of num">· ${doneN}/${nodes.length}</span>`;
   const cn=nodes[curI];
-  $('trFoot').innerHTML=p.live
-    ?(cn&&cn.log?`<button class="log-btn" data-log="${cn.log.path}" data-stage="${cn.log.stage}"${cn.log.key?` data-key="${cn.log.key}"`:''}>Log ${esc(cn.title)}</button>`:`<div class="note">Goal completed on this path.</div>`)
-      +`<button class="hist-btn" data-hist="${id}">Results</button>`
-    :`<p class="note">${isLocked(p,s)?'Locked. ':''}Draft stages from your coach. Tracking for this path comes in a later build, and you'll start wherever you can prove your level.</p>`;
+  $('trFoot').innerHTML=trailFoot(p,s,cn);
   bindCards();
   const newCur=curI>=0?nodes[curI].key:null;
   if(jump||newCur!==trailCur){const target=curI>=0?pts[curI][1]:(litI>=0?pts[litI][1]:H-PB);
@@ -1386,9 +1536,18 @@ function fillTrail(id,s,jump){
 }
 function trailDepth(){const sc=$('trScroll'),vh=sc.clientHeight||1,mid=sc.scrollTop+vh*.52;
   sc.querySelectorAll('.tr-node').forEach(el=>{const d=Math.min(1,Math.abs(+el.dataset.y-mid)/(vh*.8));
-    el.style.setProperty('--s',(1-d*.18).toFixed(3));if(el.classList.contains('future')||el.classList.contains('lock'))el.style.setProperty('--o',(1-d*.55).toFixed(2))});
+    el.style.setProperty('--s',(1-d*.18).toFixed(3));if(el.classList.contains('future')||el.classList.contains("locked"))el.style.setProperty('--o',(1-d*.55).toFixed(2))});
   const k=sc.scrollTop;$('trStars1').style.transform=`translateY(${-k*.12}px)`;$('trStars2').style.transform=`translateY(${-k*.3}px)`}
 let tdRaf=0;$('trScroll').addEventListener('scroll',()=>{if(!tdRaf)tdRaf=requestAnimationFrame(()=>{tdRaf=0;trailDepth()})},{passive:true});
+// 3D: the trail leans back while you scroll, like a road tilting away, and settles when you stop
+let tvY=0,tvT=0,tvTO=0;
+$('trScroll').addEventListener('scroll',()=>{if(RM.matches)return;const sc=$('trScroll'),now=performance.now(),dt=Math.max(8,now-tvT),v=(sc.scrollTop-tvY)/dt;tvY=sc.scrollTop;tvT=now;
+  const tilt=Math.max(-9,Math.min(9,v*7)),tr=$('trTrack');tr.style.transition='transform .12s linear';tr.style.transform=`perspective(1100px) rotateX(${(-tilt).toFixed(2)}deg)`;
+  clearTimeout(tvTO);tvTO=setTimeout(()=>{tr.style.transition='transform .7s cubic-bezier(.34,1.56,.64,1)';tr.style.transform=''},110)},{passive:true});
+// shooting stars cross the sky now and then
+function shootStar(){if(RM.matches||document.hidden||trailPath)return;const s=document.createElement('i');s.className='shoot';
+  s.style.left=(5+Math.random()*55)+'%';s.style.top=(4+Math.random()*45)+'%';$('sky').appendChild(s);requestAnimationFrame(()=>s.classList.add('go'));setTimeout(()=>s.remove(),1500)}
+(function starLoop(){setTimeout(()=>{shootStar();starLoop()},5000+Math.random()*9000)})();
 function openTrail(id,ox,oy){
   if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel();
   const t=$('trail');trailPath=id;trailCur=null;lastFocus=document.activeElement;
@@ -1420,6 +1579,17 @@ function suggestions(s){
     if(!h.l1v){t='Level 1: 30 s wall hold';sub=h.wallDone?'Waiting for your video':'Chest to wall'}
     else{const f=FREE.find(f=>!h.free[f.id].mastered);t=f?`Level ${f.lv}: ${f.t} s free, 2 goals incl. clean`:'Goal: 10 s free, 5 of 5 clean';sub=f&&h.free[f.id].unlocked?`${h.free[f.id].count}/5 goals so far`:'Keep climbing'}
     out.push({path:'hs',k:'Next milestone · Handstand',t,s:sub})}
+  // other paths: focus branches first, then the most recently active, then one fresh path to try today
+  const gen=ALL.filter(q=>!q.live&&!s.g[q.id].locked&&s.g[q.id].cur>=0);
+  const lastAt=q=>{const a=s.g[q.id].attempts;return a.length?a[a.length-1].at:0};
+  const fids=Object.values(DB.focus||{});
+  const act=gen.filter(q=>lastAt(q)||fids.includes(q.id)).sort((a,b)=>(fids.includes(b.id)-fids.includes(a.id))||lastAt(b)-lastAt(a)).slice(0,3);
+  for(const q of act){const g=s.g[q.id],st=q.stages[g.cur],x=g.st[g.cur];
+    out.push({path:q.id,stage:g.cur,k:`${fids.includes(q.id)?'Focus':'Quick win'} · ${q.name}`,t:st.pct!=null&&x.t!=null?`${fmtNum(x.t)} ${q.unit}`:st.l,
+      s:g.paused?'Paused · a green session resumes it':x.tier==='goal'?'Goal stage':x.tier==='level'?'Level stage':`Stage ${g.cur+1} of ${q.stages.length}`,log:1})}
+  const fresh=gen.filter(q=>!lastAt(q)&&!act.includes(q));
+  if(fresh.length){const d=new Date(),q=fresh[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%fresh.length];
+    out.push({path:q.id,k:`Try something new · ${q.sector.name}`,t:q.name,s:`Goal: ${q.goal}`})}
   return out;
 }
 function drawStrip(s){
@@ -1427,7 +1597,7 @@ function drawStrip(s){
   const mysCard=mc?`<div class="sug mys-sug" style="--accent:${RAR[mc.r].color}"><div class="k">Mystery challenge</div>
     <div class="t">${m.cur.state==='sealed'?'Something appeared…':esc(mc.t)}</div><div class="s">${m.cur.state==='sealed'?'Tap to reveal what it is':`${RAR[mc.r].name} · ${ruleTxt(mc.k)}`}</div>
     <button class="sug-btn" data-mys>Open</button></div>`:'';
-  $('strip').innerHTML=mysCard+suggestions(s).map(x=>`<div class="sug" style="--accent:${x.path==='pu'?'#ff8a3d':'#3ddcff'}">
+  $('strip').innerHTML=mysCard+suggestions(s).map(x=>`<div class="sug" style="--accent:${(pathById(x.path)||{}).color||'#ff8a3d'}">
     <div class="k">${esc(x.k)}</div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div>
     ${x.log?`<button class="sug-btn" data-log="${x.path}" data-stage="${x.stage}"${x.key?` data-key="${x.key}"`:''}>Log</button>`:`<button class="sug-btn ghost" data-open="${x.path}">Open path</button>`}
   </div>`).join('')||'<div class="sug"><div class="t">Every live goal is complete</div><div class="s">New paths open in the next builds.</div></div>';
@@ -1450,6 +1620,8 @@ function coreBoom(){const c=document.querySelector('[data-core]');if(!c||RM.matc
 function bindCards(){
   document.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>openSheet(b.dataset.log,b.dataset.stage,b.dataset.key));
   document.querySelectorAll('[data-mys]').forEach(b=>b.onclick=openMys);
+  document.querySelectorAll('[data-gate]').forEach(b=>b.onclick=()=>passGate(b.dataset.gate));
+  document.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>setFocus(b.dataset.focus));
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel(b.dataset.open));
   document.querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>openHist(b.dataset.hist));
   document.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>verify(b.dataset.verify,b.dataset.path,b.dataset.val));
@@ -1458,7 +1630,7 @@ $('which').onchange=()=>syncSheet(true);
 $('minus').onclick=()=>step(-1);$('plus').onclick=()=>step(1);
 $('val').addEventListener('focus',e=>e.target.select());
 $('vidChk').onchange=e=>{$('clip').hidden=!e.target.checked};
-$('saveClean').onclick=()=>save(true);$('saveNot').onclick=()=>save(false);
+$('saveClean').onclick=()=>save(true);$('saveNot').onclick=()=>save(false);$('saveRed').onclick=()=>save(false,'r');
 $('scrim').onclick=()=>{if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel()};
 addEventListener('keydown',e=>{if(e.key==="Escape"){if(ctx)closeSheet();else if(histPath){}else if(trailPath)closeTrail();if(histPath)closeHist();if(panelPath)closePanel();$('menu').classList.remove('open');$('moment').classList.remove('show')}
   if(ctx&&e.key==='Enter'&&document.activeElement===$('val'))save(true)});

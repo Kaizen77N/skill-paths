@@ -16,6 +16,16 @@ Data lives in the browser's localStorage on each device. Use the ••• menu 
 5. **Mystery challenges** (overnight): a hidden pool of 56 challenges in `mystery.js`, in four rarities (Common, Rare, Epic, Legendary). After real progress there's a hidden chance one appears as a glowing orb in the tree and a card in the next-steps strip. Tap to flip the card and reveal it, then accept, switch (once), postpone or decline. Timed challenges get a countdown; try-limited ones track misses; losing lets you retry later or let it go (a little XP for trying). Winning gives XP and lights Kaizen.
 6. **3D feel** (overnight): glossy sphere highlights on lit nodes, and the tree tilts with your drag and springs back on release.
 
+7. **Every path loggable** (overnight, second round): all 41 paths can be logged, starting where you can prove your level; clearing a later stage implies the earlier ones.
+   - Strength is logged as kg × reps, mobility in cm, degrees or seconds, and qualitative stages as Cleared.
+   - Explosive targets are percentages of your first baseline.
+   - Each path's middle stage is its level and its last stage is its goal; both wait for a reviewed video.
+   - Rehab logs carry the green/yellow/red body check: green clears, yellow holds, red pauses the path until a green session.
+   - Gate tests (squat, deadlift, pistol, bridge) are confirmed once and give +50 XP.
+8. **Branches**: Pull-up forks into muscle-up, weighted pull-up and one-arm pull-up; Handstand forks into press to handstand and handstand push-up. They unlock when the parent goal is done. "Make focus" lights one branch and dims the rest without locking them.
+9. **Suggested goals** (marked "suggested"): L-sit to V-sit, tuck front lever, Nordic curl, Copenhagen plank, plus the branch paths.
+10. **Motion**: twinkling stars, shooting stars, energy flowing along lit paths, and the trail tilting as you scroll. Only started paths glow at their current stage.
+
 ## Tested in the in-app browser (390×844 and 1280×800)
 Pull-up and handstand flows up to Goal completed; one mastery goal per attempt; pending-video lock-in; Undo (it also takes back the Kaizen mark); personal bests; reload persistence; backup export and import; mute; press states; results history with removal. Constellation: 33 paths and 169 nodes render; a real tap opens the right panel; a real drag pans; zoom and recenter work; locked paths explain what opens them; logging from the panel and from the strip both work.
 
