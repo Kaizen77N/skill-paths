@@ -301,8 +301,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .sugg-dot{fill:none;stroke:#ffd166;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:2 3;pointer-events:none}
 #tree{z-index:1}
 .recenter,.zoom-hint{z-index:2}
-#stars1{animation:twinkle 3.8s ease-in-out infinite alternate,drift1 140s linear infinite}
-#stars2{animation:twinkle 5.2s ease-in-out infinite alternate-reverse,drift2 80s linear infinite}
+#stars1{animation:twinkle 3.8s ease-in-out infinite alternate,drift1 60s linear infinite}
+#stars2{animation:twinkle 5.2s ease-in-out infinite alternate-reverse,drift2 32s linear infinite}
 @keyframes drift1{to{translate:-180px 0}}
 @keyframes drift2{to{translate:-240px 0}}
 @keyframes twinkle{from{opacity:.25}to{opacity:.75}}
@@ -385,30 +385,32 @@ header .grow{display:none}
   text-shadow:0 2px 12px rgba(255,209,102,.6),0 1px 0 #000;animation:xprise 1.4s var(--ease) forwards}
 @keyframes xprise{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
 @media (prefers-reduced-motion:reduce){.xpf{animation:none;opacity:1}}
-/* ---------- winding trail view: a 3D road you travel along ---------- */
-.trail{position:fixed;inset:0;z-index:18;overflow:hidden;
-  background:radial-gradient(120% 55% at 50% 0%,color-mix(in srgb,var(--accent) 18%,#151222) 0%,#11101b 42%,#0b0d12 78%);
-  opacity:0;pointer-events:none;transform:scale(.3);transform-origin:var(--ox,50%) var(--oy,50%);
-  transition:transform .5s var(--ease),opacity .32s var(--ease)}
-.trail.open{opacity:1;transform:none;pointer-events:auto;transition:transform 1s cubic-bezier(.16,1,.3,1) .12s,opacity .5s ease .12s}
+/* ---------- the trail: a road through space you travel into ---------- */
+.trail{position:fixed;inset:0;z-index:18;overflow:hidden;visibility:hidden;pointer-events:none}
+.trail.vis{visibility:visible}
+.trail.open{pointer-events:auto}
+.tr-bg{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(90% 55% at 50% 8%,color-mix(in srgb,var(--accent) 12%,#1d1528) 0%,#141221 45%,#0d0e16 80%)}
+.tr-neb{position:absolute;inset:-30% -20%;pointer-events:none;opacity:.7;will-change:transform;
+  background:radial-gradient(38% 22% at 22% 30%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(30% 20% at 80% 62%,rgba(120,90,255,.12),transparent 70%),radial-gradient(34% 18% at 35% 88%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%);
+  animation:nebula 40s ease-in-out infinite alternate}
+@keyframes nebula{to{translate:6% -4%;scale:1.08}}
 .tr-stars{position:absolute;inset:-20% -70%;pointer-events:none;opacity:.55;will-change:transform;
   background-image:radial-gradient(1px 1px at 30px 40px,#fff,transparent),radial-gradient(1.3px 1.3px at 120px 90px,#fff,transparent),radial-gradient(1px 1px at 200px 160px,#fff,transparent);background-size:230px 200px;
-  animation:drift3 150s linear infinite}
-.tr-stars.s2{opacity:.45;background-image:radial-gradient(2px 2px at 60px 80px,#ffcfa0,transparent),radial-gradient(1.8px 1.8px at 170px 20px,#a8d8ff,transparent);background-size:260px 300px;animation:drift4 90s linear infinite}
+  animation:drift3 70s linear infinite}
+.tr-stars.s2{opacity:.45;background-image:radial-gradient(2px 2px at 60px 80px,#ffcfa0,transparent),radial-gradient(1.8px 1.8px at 170px 20px,#a8d8ff,transparent);background-size:260px 300px;animation:drift4 38s linear infinite}
+.tr-stars.s3{opacity:.5;background-image:radial-gradient(2.6px 2.6px at 90px 120px,rgba(255,255,255,.85),transparent),radial-gradient(3px 3px at 260px 330px,color-mix(in srgb,var(--accent) 60%,#fff),transparent);background-size:340px 420px;inset:-30% -100%;filter:blur(.4px);animation:drift5 24s linear infinite}
+@keyframes drift5{to{translate:-340px 0}}
 @keyframes drift3{to{translate:-230px 0}}
 @keyframes drift4{to{translate:-260px 0}}
-.tr-head{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:12px;
+.tr-head{position:absolute;top:0;left:0;right:0;z-index:3;opacity:0;display:flex;align-items:center;gap:12px;
   padding:calc(var(--safe-t) + 10px) max(16px,calc(50% - 304px)) 28px;background:linear-gradient(#0b0d12 35%,rgba(11,13,18,.7) 70%,transparent)}
 .tr-title{flex:1;min-width:0}
-.tr-sec{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+.tr-sec{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-title h2{margin:0;font-size:24px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-scroll{position:absolute;inset:0;z-index:2;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--safe-t) + 40px),#000 calc(var(--safe-t) + 190px));mask-image:linear-gradient(to bottom,transparent calc(var(--safe-t) + 40px),#000 calc(var(--safe-t) + 190px))}
-.tr-stage{position:sticky;top:0;width:100%;overflow:hidden;perspective:700px}
-.tr-ground{position:absolute;left:-60%;width:220%;pointer-events:none;opacity:0;will-change:transform;
-  background-image:linear-gradient(color-mix(in srgb,var(--accent) 22%,transparent) 1px,transparent 1.5px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,transparent) 1px,transparent 1.5px);
-  background-size:100% 96px,96px 100%;
-  -webkit-mask-image:radial-gradient(45% 60% at 50% 78%,#000 20%,transparent 75%);mask-image:radial-gradient(45% 60% at 50% 78%,#000 20%,transparent 75%)}
+.tr-stage{position:sticky;top:0;width:100%;overflow:hidden}
 .tr-road{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .tr-flow{stroke-dasharray:2 14;animation:flow 1.4s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-32}}
@@ -417,6 +419,21 @@ header .grow{display:none}
 .tr-halo{animation:halo 2.6s ease-in-out infinite}
 @keyframes halo{50%{stroke-opacity:.35}}
 .tr-track{position:absolute;top:0;left:50%;height:0}
+.tr-node .tr-card,.tr-node .tr-step{opacity:var(--co,1)}
+.tr-node.step{gap:9px}
+.tr-node.step .tr-med{flex:0 0 18px;width:18px;height:18px;box-shadow:inset 0 -3px 5px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.35),0 0 14px -2px var(--c)}
+.tr-node.step.future .tr-med,.tr-node.step.locked .tr-med{--c:#141826;--c2:#0b0d12;box-shadow:0 0 0 1.6px color-mix(in srgb,var(--accent) 55%,transparent)}
+.tr-step{font-size:12.5px;font-weight:750;color:var(--muted);padding:3px 9px;border-radius:99px;background:rgba(14,16,24,.78);border:1px solid rgba(255,255,255,.06);white-space:nowrap}
+.tr-node.step.done .tr-step{color:color-mix(in srgb,var(--accent) 75%,#fff)}
+.tr-node.stack.branch{cursor:pointer;gap:10px;flex-direction:column-reverse}
+.tr-node.branch .tr-med{flex-basis:44px;width:44px;height:44px;color:#0b0d12}
+.tr-node.branch .tr-med svg{width:20px;height:20px}
+.tr-node.branch.locked .tr-med{--c:#1b2030;--c2:#0e1119;color:var(--faint);box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),0 0 0 2px #3a4258}
+.tr-node.branch .tr-card{width:100%;max-width:none;text-align:center;padding:9px 8px}
+.tr-node.branch .tr-card .t{font-size:13.5px;line-height:1.2}
+.tr-node.branch .tr-card .e{font-size:12px}
+.tr-node.branch.focused .tr-card{border-color:var(--accent)}
+.tr-node.branch.unfocused .tr-card,.tr-node.branch.unfocused .tr-med{filter:saturate(.5) brightness(.75)}
 .tr-spacer{width:1px}
 .tr-node{position:absolute;top:0;display:flex;align-items:center;gap:12px;will-change:transform,opacity}
 .tr-node.right{flex-direction:row}
@@ -479,19 +496,15 @@ header .grow{display:none}
 .tr-node.level:not(.done):not(.implied) .tr-card::after,.tr-node.goal:not(.done) .tr-card::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(105deg,transparent 35%,rgba(255,236,180,.2) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 4.5s ease-in-out infinite}
 @keyframes sheen{55%,100%{transform:translateX(120%)}}
-.tr-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:26px max(16px,calc(50% - 304px)) calc(var(--safe-b) + 12px);display:flex;gap:10px;align-items:center;
+.tr-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;opacity:0;padding:26px max(16px,calc(50% - 304px)) calc(var(--safe-b) + 12px);display:flex;gap:10px;align-items:center;
   background:linear-gradient(transparent,rgba(11,13,18,.85) 30%,#0b0d12 60%)}
 .tr-foot .log-btn{margin:0;flex:1}
 .tr-foot .hist-btn{min-height:56px;padding:0 16px;border-radius:18px;border:1px solid var(--line);background:#1a1f2b;font-weight:750}
 .tr-foot .note{margin:0;flex:1}
-/* warp streaks when you dive from the tree into a path */
-.warp{position:absolute;left:var(--wx,50%);top:var(--wy,50%);width:1500px;height:1500px;margin:-750px 0 0 -750px;pointer-events:none;z-index:3;opacity:0;
-  background:repeating-conic-gradient(from 3deg,transparent 0 4.2deg,color-mix(in srgb,var(--wc,#fff) 55%,#fff) 4.5deg,transparent 5deg 9.7deg),repeating-conic-gradient(from 0deg,transparent 0 6.6deg,rgba(255,255,255,.7) 6.8deg,transparent 7.1deg 13deg);
-  -webkit-mask-image:radial-gradient(circle,transparent 5%,#000 16%,rgba(0,0,0,.6) 34%,transparent 58%);mask-image:radial-gradient(circle,transparent 5%,#000 16%,rgba(0,0,0,.6) 34%,transparent 58%)}
-.warp.go{animation:warp 1s cubic-bezier(.45,0,.2,1) forwards}
-@keyframes warp{0%{opacity:0;transform:scale(.15) rotate(0)}35%{opacity:.9}100%{opacity:0;transform:scale(1.7) rotate(6deg)}}
-.sky.dive #tree{transform:perspective(560px) rotateX(46deg) scale(1.12)!important;transition:transform .9s cubic-bezier(.5,0,.2,1)!important}
-@media (prefers-reduced-motion:reduce){.trail{transform:none}.tr-stars,.tr-beam,.tr-halo,.tr-node .tr-card::after{animation:none!important}.warp{display:none}.sky.dive #tree{transform:none!important}}
+.path.away{opacity:0}
+#world{transition:opacity .75s ease}
+.sky.travel #world{opacity:0;transition:opacity .7s ease-in .1s}
+@media (prefers-reduced-motion:reduce){.trail{transform:none}.tr-stars,.tr-neb,.tr-beam,.tr-halo,.tr-node .tr-card::after{animation:none!important}.tr-neb{animation:none}}
 @media (min-width:860px){
   .home{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);gap:14px}
   .kaizen{grid-column:1/-1;margin:0}
@@ -581,16 +594,19 @@ header .grow{display:none}
   </div>
 </section>
 <section class="trail" id="trail" role="dialog" aria-modal="true" aria-labelledby="trailTitle" aria-hidden="true" inert>
-  <div class="tr-stars" id="trStars1" aria-hidden="true"></div>
-  <div class="tr-stars s2" id="trStars2" aria-hidden="true"></div>
-  <header class="tr-head">
+  <div class="tr-bg" id="trBg" aria-hidden="true">
+    <div class="tr-neb" id="trNeb"></div>
+    <div class="tr-stars" id="trStars1"></div>
+    <div class="tr-stars s2" id="trStars2"></div>
+    <div class="tr-stars s3" id="trStars3"></div>
+  </div>
+  <header class="tr-head" id="trHead">
     <button class="icon-btn" id="trBack" aria-label="Back to the tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="tr-title"><div class="tr-sec" id="trSec"></div><h2 id="trailTitle"></h2></div>
     <span class="badge" id="trBadge"></span>
   </header>
   <div class="tr-scroll" id="trScroll">
     <div class="tr-stage" id="trStage" aria-hidden="false">
-      <div class="tr-ground" id="trGround" aria-hidden="true"></div>
       <svg class="tr-road" id="trRoad" aria-hidden="true"></svg>
       <div class="tr-track" id="trTrack"></div>
     </div>
@@ -1016,7 +1032,7 @@ function whoosh(t,d,g=.06){const c=ac();if(!c)return;const n=c.sampleRate*d,b=c.
   const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;const st=c.currentTime+t;f.frequency.setValueAtTime(400,st);f.frequency.exponentialRampToValueAtTime(5000,st+d);
   const v=c.createGain();v.gain.setValueAtTime(0,st);v.gain.linearRampToValueAtTime(g,st+d*.6);v.gain.exponentialRampToValueAtTime(.0001,st+d);s.connect(f).connect(v).connect(c.destination);s.start(st)}
 const sfx={
-  fly(){whoosh(0,.95,.05);tone(180,.02,.9,'sine',.035,720);tone(360,.18,.8,'triangle',.015,1080)},
+  fly(){whoosh(0,.7,.02)},
   tick(){tone(1400,0,.035,'triangle',.04)},
   tap(){tone(880,0,.06,'triangle',.06);tone(1320,.04,.07,'sine',.04)},
   pb(){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.055,.18,'triangle',.07));tone(3136,.24,.25,'sine',.03)},
@@ -1202,12 +1218,13 @@ const ALL=[];
 const R0=50,L=250,TW=0.32;
 const LP=185; // parents with branches end here, and their branches fork outward from that tip
 const nodeR=(p,i)=>R0+(lenOf(p)-R0)*(i+1)/nodeCount(p);
-const lenOf=p=>p.branches?LP:L;
+const lenOf=p=>L;
 let SLOT=0;
-(function layout(){const n=SECTORS.reduce((a,s)=>a+s.paths.length,0)+SECTORS.length;SLOT=2*Math.PI/n;let i=.5;
-  for(const s of SECTORS){const a0=i;for(const p of s.paths){p.theta=i*SLOT;p.sector=s;p.color=p.color||s.color;ALL.push(p);i++}s.mid=(a0+i-1)/2*SLOT;i++}
+(function layout(){const n=SECTORS.reduce((a,s)=>a+s.paths.filter(p=>!p.parent).length,0)+SECTORS.length;SLOT=2*Math.PI/n;let i=.5;
+  for(const s of SECTORS){const a0=i;for(const p of s.paths){p.sector=s;p.color=p.color||s.color;ALL.push(p);if(p.parent)continue;p.theta=i*SLOT;i++}s.mid=(a0+i-1)/2*SLOT;i++}
   // turn the tree so the live Bodyweight sector points up, where a portrait phone has room
-  const rot=-SECTORS.find(s=>s.id==="bw").mid;for(const s of SECTORS){s.mid+=rot;for(const p of s.paths)p.theta+=rot}})();
+  const rot=-SECTORS.find(s=>s.id==="bw").mid;for(const s of SECTORS){s.mid+=rot;for(const p of s.paths)if(!p.parent)p.theta+=rot}
+  for(const p of ALL)if(p.parent)p.theta=ALL.find(q=>q.id===p.parent).theta})();
 const pathById=id=>ALL.find(p=>p.id===id);
 const ang=(p,r)=>p.theta-Math.PI/2+TW*(r-R0)/300;
 const pt=(p,r)=>{const a=ang(p,r);return [r*Math.cos(a),r*Math.sin(a)]};
@@ -1253,21 +1270,21 @@ function drawTree(s){
   const lit=!!DB.kaizen[dayOf(Date.now())];
   let g=[100,175,250].map(r=>`<circle class="ring" r="${r}"/>`).join('');
   HIT=[];
-  ALL.forEach((p,pi)=>{
+  ALL.filter(p=>!p.parent).forEach((p,pi)=>{
     const nodes=nodesOf(p,s),lock=nodes[0].c==='lock',n=nodes.length;
     for(let k=0;k<=24;k++){const [x,y]=posAt(p,k/24);HIT.push({id:p.id,x,y})}
     const gs=s.g&&s.g[p.id],paused=gs&&gs.paused,unfocused=p.parent&&DB.focus&&DB.focus[p.parent]&&DB.focus[p.parent]!==p.id,focused=p.parent&&DB.focus&&DB.focus[p.parent]===p.id;
     let lastLit=-1;nodes.forEach((n,i)=>{if(['done','implied','pending'].includes(n.c))lastLit=i});
     const doneN=nodes.filter(x=>['done','implied','pending'].includes(x.c)).length;
     const status=lock?'locked':paused?'paused after a red check-in':doneN?`${doneN} of ${n} stages`:'not started';
-    let h=`<g class="path${p.live?' live':''}${unfocused?' unfocused':''}${focused?' focused':''}${paused?' paused':''}" data-path="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${p.sector.name}, ${status}" style="--d:${(pi*18)}ms">`;
+    let h=`<g class="path${p.live?' live':''}${unfocused?' unfocused':''}${focused?' focused':''}${paused?' paused':''}${TRK.hideId===p.id?' away':''}" data-path="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${p.sector.name}, ${status}" style="--d:${(pi*18)}ms">`;
     h+=`<path class="sp${lock?' sp-lock':''}" stroke="${paused?'#ff6b6b':p.color}" d="${spokeD(p,1)}"/>`;
     if(lastLit>=0){const dd=spokeD(p,(lastLit+1)/n);h+=`<path class="sp-lit" stroke="${p.color}" d="${dd}" filter="url(#glow)"/><path class="sp-flow" d="${dd}"/>`}
     h+=nodes.map((n,i)=>nodeSvg(p,n,i)).join('');
     if(lock){const [x,y]=p.parent?posAt(p,.08):pt(p,R0-2);h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${LOCK_ICON}</g>`}
     if(p.sugg){const [sx,sy]=posAt(p,1);h+=`<circle class="sugg-dot" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="12"/>`}
-    const [lx,ly]=p.branches?pt(p,LP*.62):pt(p,L+13);
-    h+=`<text class="p-lbl${p.live?' live':''}${p.branches?' mid':''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(lx)<25?'middle':lx>0?'start':'end'}" dominant-baseline="middle">${esc(p.name)}</text></g>`;
+    const [lx,ly]=pt(p,L+13);
+    h+=`<text class="p-lbl${p.live?' live':''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(lx)<25?'middle':lx>0?'start':'end'}" dominant-baseline="middle">${esc(p.name)}</text></g>`;
     g+=h;
   });
   for(const sec of SECTORS){const R=L+42,a=sec.mid-Math.PI/2+TW*(R-R0)/300,x=Math.max(-238,Math.min(238,R*Math.cos(a))),y=R*Math.sin(a);
@@ -1364,7 +1381,7 @@ function maybeSpawn(tier){
   m.cur={id:ch.id,at:Date.now(),state:'sealed',switched:false,misses:0};m.seen.push(ch.id);persist();
   setTimeout(()=>{placeOrb(true);sfx.mystery();haptic('pending');toast('Something appeared in your tree…');drawStrip(snapshot());bindCards()},tier==='goal'?3600:tier==='level'?2700:1500);
 }
-function placeOrb(spawn){const o=$('orb'),m=mys();if(!m.cur){o.hidden=true;return}
+function placeOrb(spawn){const o=$('orb'),m=mys();if(!m.cur||m.cur.later){o.hidden=true;return}
   o.hidden=false;o.style.setProperty('--rc',RAR[chById(m.cur.id)?.r||'c'].color);
   if(spawn||!o.style.left){const a=Math.random()*Math.PI*2;o.style.left=`calc(${(50+30*Math.cos(a)).toFixed(1)}% - 26px)`;o.style.top=`calc(${(50+28*Math.sin(a)).toFixed(1)}% - 26px)`}
   if(spawn&&!RM.matches){o.classList.remove('spawn');void o.offsetWidth;o.classList.add('spawn');const r=o.getBoundingClientRect();
@@ -1409,11 +1426,11 @@ function mysAct(a){
   else if(a==='start'){cur.startedAt=Date.now();sfx.tap()}
   else if(a==='switch'){const n=pickChallenge(ch.r,ch.id);if(n){cur.id=n.id;cur.switched=true;m.seen.push(n.id)}
     const card=$('mysCard');card.classList.remove('flipped');persist();setTimeout(()=>{fillMys();card.classList.add('flipped');sfx.reveal(ch.r)},RM.matches?0:420);return}
-  else if(a==='later'){if(cur.state!=='active'||!cur.startedAt)cur.state=cur.state==='sealed'?'sealed':'revealed';persist();closeMys();return}
+  else if(a==='later'){if(cur.state!=='active'||!cur.startedAt)cur.state=cur.state==='sealed'?'sealed':'revealed';cur.later=true;persist();closeMys();placeOrb(false);return}
   else if(a==='decline'){m.declined++;m.cur=null;persist();closeMys();toast('Challenge declined');return}
   else if(a==='miss'){cur.misses++;sfx.tick();haptic('tap');if(cur.misses>=ch.k.n){cur.state='lost';sfx.pending()}}
   else if(a==='lose'){cur.state='lost';sfx.pending()}
-  else if(a==='retry'){cur.state='revealed';cur.misses=0;cur.startedAt=null;persist();closeMys();toast('Saved for later');return}
+  else if(a==='retry'){cur.state='revealed';cur.misses=0;cur.startedAt=null;cur.later=true;persist();closeMys();placeOrb(false);toast('Saved for later');return}
   else if(a==='letgo'){m.done.push({id:ch.id,at:Date.now(),xp:RAR[ch.r].xp,won:false,r:ch.r});m.cur=null;persist();closeMys();render();toast('Let go · a little XP for trying');return}
   else if(a==='win'){mysWin(ch);return}
   persist();fillMys();
@@ -1514,11 +1531,51 @@ function trailNodes(p,s){
       sub:state==='cur'?(st.base?'Any valid measurement sets your starting point':num?(x.t!=null?`Target ${fmtNum(x.t)} ${p.unit}${st.r>1?` × ${st.r}`:''}`:'Log a baseline first'):'Clear it when you can do it with good form'):'',
       log:state==='cur'?{path:p.id,stage:i}:null}})
 }
-function trailNodeHtml(n,i,x,W){
+/* ---------- the trail: a road through space ----------
+   One continuous camera: tapping a path in the tree, that same path lifts out, stretches toward you
+   and tilts into the road, while the rest of the tree falls away behind. Back runs it in reverse.
+   Everything here is projected each frame, so the road, the steps, the beams and the cards line up. */
+const TH=30*Math.PI/180,TRK={th:TH,vth:0,thT:TH,m:1,mFrom:1,mTo:1,mT0:0,mDur:0,after:null,raf:0,nodes:[],smp:[],nodeS:[],forks:[],fx:[],litS:-1,focusI:0,goalI:-1,
+  W:0,H:0,vw:0,vh:0,cy:0,oy:0,d:700,src:null,bgKeep:false,hideId:null,back:null,saved:null};
+const c01=v=>v<0?0:v>1?1:v,eIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+// the in-between steps you pass on the way, e.g. 6 and 7 reps between the 5-rep and 8-rep stages
+function stepVals(a,b,unit){const lo=Math.min(a,b),hi=Math.max(a,b),ints=/rep/.test(unit),kg=/kg/.test(unit);
+  for(const st of [.05,.1,.25,.5,1,2,2.5,5,10,15,30,60]){if((ints&&!Number.isInteger(st))||(kg&&st%2.5))continue;
+    const vals=[];for(let v=Math.floor(lo/st+1e-9)*st+st;v<hi-1e-9;v+=st)vals.push(+v.toFixed(2));
+    if(vals.length<=5)return a<b?vals:vals.reverse()}
+  return []}
+function trailList(p,s){
+  const maj=trailNodes(p,s);let spec,unitOf,best;
+  if(p.id==='pu'){spec=PU.map(st=>({f:st.fam,v:st.fam==='chin'||st.fam==='c2b'?st.t:null}));best=f=>s.p.best[f]||0;unitOf=(f,v)=>f==='c2b'?`${v} chest-to-bar`:`${v} rep${v>1?'s':''}`}
+  else if(p.id==='hs'){const b=s.h.base;spec=[{f:'w',v:b},{f:'w',v:b!=null?b+3:null},{f:'w',v:20},{f:'w',v:30},{f:'x',v:null},{f:'x',v:3},{f:'x',v:6},{f:'x',v:10},{f:'g',v:null}];
+    best=f=>f==='w'?s.h.bestWall:s.h.bestFree;unitOf=(f,v)=>`${v} s ${f==='w'?'wall':'free'}`}
+  else{const g=s.g[p.id],down=p.dir==='down',valid=a=>a.clean&&(!p.rehab||a.body==='g')&&a.value!=null;
+    spec=p.stages.map((st,i)=>({f:'r'+(st.r||1),r:st.r||1,v:g.st[i].t}));
+    best=f=>{const r=+f.slice(1),v=g.attempts.filter(a=>valid(a)&&(a.reps||1)>=r).map(a=>a.value);return v.length?(down?Math.min(...v):Math.max(...v)):null};
+    unitOf=(f,v)=>(/added/.test(p.unit||'')?`+${fmtNum(v)} kg`:`${fmtNum(v)} ${p.unit||''}`.trim())+(+f.slice(1)>1?` × ${f.slice(1)}`:'')}
+  const down=p.dir==='down',out=[],last={};
+  maj.forEach((n,i)=>{const sp=spec[i]||{};
+    if(sp.v!=null&&last[sp.f]!=null){const vals=stepVals(last[sp.f],sp.v,p.id==='pu'?'reps':p.id==='hs'?'s':(p.unit||'')),b=best(sp.f);
+      vals.forEach((v,k)=>{const lit=b!=null&&b>0&&(down?b<=v:b>=v);
+        out.push({minor:true,key:`${n.key}~${v}`,label:unitOf(sp.f,v),state:n.state==='lock'?'lock':lit?'done':'future',prevMj:i-1,nextMj:i,t:(k+1)/(vals.length+1)})})}
+    if(sp.v!=null)last[sp.f]=sp.v;
+    out.push(Object.assign({},n,{mj:i,num:i+1}))});
+  if(p.branches)p.branches.forEach(id=>out.push({branch:true,id,key:'br:'+id,state:s.g[id].locked?'lock':'future'}));
+  return {list:out,maj};
+}
+function trailNodeHtml(n,x,W,ctx){
+  if(n.minor){const r=x<W/2;
+    return `<div class="tr-node step ${n.state==='lock'?'locked':n.state} ${r?'right':'left'}" data-k="${esc(n.key)}" style="${r?`left:${x-9}px`:`right:${W-x-9}px`}"><div class="tr-med"></div><div class="tr-step">${esc(n.label)}</div></div>`}
+  if(n.branch){const q=pathById(n.id),g=ctx.s.g[n.id],foc=DB.focus&&DB.focus[ctx.p.id]===n.id,unf=DB.focus&&DB.focus[ctx.p.id]&&!foc,bw=Math.min(150,W/ctx.nb-10);
+    const dn=g.st.filter(x=>['done','implied','pending'].includes(x.status)).length;
+    const status=g.locked?'Opens at the goal':foc?'Your focus':dn?`${dn}/${q.stages.length} stages`:'Not started';
+    return `<div class="tr-node stack branch${g.locked?' locked':''}${foc?' focused':''}${unf?' unfocused':''}" data-branch="${n.id}" role="button" tabindex="0" aria-label="Branch: ${esc(q.name)}, ${status}" style="left:${(x-bw/2).toFixed(1)}px;width:${bw.toFixed(0)}px">
+      <div class="tr-med" style="margin-left:${(bw/2-22).toFixed(1)}px">${g.locked?ICON.lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'}</div>
+      <div class="tr-card"><div class="k">Branch</div><div class="t">${esc(q.name)}</div><div class="e">${status}</div></div></div>`}
   // the current stage and any milestone without room beside it get the card underneath instead
   const r0=n.tier==='goal'?37:n.tier==='level'?28:26,room=Math.max(x,W-x)-r0-(n.tier?22:12)-12;
   const side=n.state==='cur'||(n.tier&&room<200)?'stack':x<W/2?'right':'left';
-  const med=n.state==='done'?ICON.check:n.tier==='goal'?ICON.star:n.state==='lock'?ICON.lock:n.tier==='level'?`<span>L${(n.kick.match(/\d+/)||[''])[0]}</span>`:`<span>${i+1}</span>`;
+  const med=n.state==='done'?ICON.check:n.tier==='goal'?ICON.star:n.state==='lock'?ICON.lock:n.tier==='level'?`<span>L${(n.kick.match(/\d+/)||[''])[0]}</span>`:`<span>${n.num}</span>`;
   const chips=n.chips?`<div class="chips">${GOALS.map(([k,nm])=>{const c=n.chips.g[k]?'done':(k==='clean'&&n.chips.g.cleanUnv)?'pending':'';return `<span class="chip ${c}${k==='clean'?' req':''}" data-goal="${n.key}:${k}"><span class="dot"></span>${nm}</span>`}).join('')}</div>`:'';
   const ver=n.verify?`<button class="v-btn" data-verify="${n.verify[0]}" data-path="${n.verify[1]}"${n.verify[2]?` data-val="${esc(n.verify[2])}"`:''}>Video reviewed ✓</button>`:'';
   const evClass=n.state==='done'?' ok':n.state==='pending'?' wait':'';
@@ -1526,9 +1583,8 @@ function trailNodeHtml(n,i,x,W){
   const got=n.state==='done'||n.state==='implied';
   const xp=n.tier==='goal'?`<span class="xp${got?' got':''}">${got?'Completed':'+300 XP'}</span>`:n.tier==='level'?`<span class="xp${got?' got':''}">${got?'Reached':'+100 XP'}</span>`:'';
   const kick=n.tier?`<i></i>${esc(n.tier==='goal'?'The goal':n.kick)}${xp}`:esc(n.kick);
-  const why=n.tier&&!got&&n.state!=='pending'?`<div class="why">${n.tier==='goal'?'Path complete · new branches open':'Level up · a new rank on this path'}</div>`:'';
-  // every card gets exactly the room it has, so nothing runs off the screen
-  const r=n.state==='cur'?33:n.tier==='goal'?37:n.tier==='level'?28:26,G=n.tier?22:12,M=12;let style,cardW,medStyle='';
+  const why=n.tier&&!got&&n.state!=='pending'?`<div class="why">${n.tier==='goal'?'Path complete'+(ctx.p.branches?' · branches open':''):'Level up · a new rank on this path'}</div>`:'';
+  const r=n.state==='cur'?33:r0,G=n.tier?22:12,M=12;let style,cardW,medStyle='';
   if(side==='stack'){cardW=Math.min(W-2*M,n.state==='cur'?340:300);const left=Math.max(M,Math.min(W-M-cardW,x-cardW/2));style=`left:${left}px;width:${cardW}px`;medStyle=` style="margin-left:${(x-left-r).toFixed(1)}px"`}
   else if(side==='right'){cardW=W-(x+r+G)-M;style=`left:${x-r}px`}
   else{cardW=x-r-G-M;style=`right:${W-x-r}px`}
@@ -1555,140 +1611,183 @@ function passGate(id){const q=pathById(id);if(!confirm(`Gate test for ${q.name}:
   celebrate(before,after,id,null,()=>{delete DB.gates[id];persist();render()})}
 function setFocus(id){const q=pathById(id);DB.focus=DB.focus||{};DB.focus[q.parent]=id;persist();render();sfx.pb();haptic('stage');toast(`Focus set: ${q.name}`);
   const r=document.querySelector(`[data-path="${id}"]`);if(r&&!trailPath){const b=r.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,40,[q.color,'#fff'],{speed:7,life:50})}}
-/* ---------- the trail as a 3D road ----------
-   The road lies on a ground plane tilted away from you; stages stand on it facing you.
-   Everything is projected here each frame, so the road, the beams and the cards always line up. */
-const TH=42*Math.PI/180,TRK={th:TH,vth:0,thT:TH,th0:TH,entry:0,exit:0,raf:0,nodes:[],smp:[],fx:[],litS:-1,focusI:0,W:0,H:0,vw:0,vh:0,cy:0,oy:0,d:700};
-const c01=v=>v<0?0:v>1?1:v,eOut=k=>1-Math.pow(1-k,3),eIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,eBack=k=>{const c=1.45;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
 function fillTrail(id,s,jump){
-  const p=pathById(id),nodes=trailNodes(p,s),sc=$('trScroll');
+  const p=pathById(id),{list,maj}=trailList(p,s),sc=$('trScroll');
   const vw=sc.clientWidth||innerWidth,vh=sc.clientHeight||innerHeight,W=Math.min(560,vw);
   const cy=Math.round(vh*.6),PT=Math.round(cy-40),PB=Math.round(vh-cy-30);
-  const xs=nodes.map((n,i)=>W*(.5+.3*Math.sin(i*1.1+.4)));
+  const main=list.filter(n=>!n.branch),brs=list.filter(n=>n.branch);
+  // the road sways gently; small steps move it along less than whole stages
+  let u=0;const xs=main.map((n,i)=>{if(i)u+=n.minor||main[i-1].minor?.45:1;return W*(.5+.3*Math.sin(u*1.1+.4))});
+  const bxs=brs.map((n,k)=>W*(k+.5)/brs.length);
   const track=$('trTrack');track.style.width=W+'px';track.style.marginLeft=(-W/2)+'px';
-  track.innerHTML=nodes.map((n,i)=>trailNodeHtml(n,i,xs[i],W)).join('');
+  const ctx={p,s,nb:brs.length};
+  track.innerHTML=main.map((n,i)=>trailNodeHtml(n,xs[i],W,ctx)).join('')+brs.map((n,k)=>trailNodeHtml(n,bxs[k],W,ctx)).join('');
   const els=[...track.querySelectorAll('.tr-node')];
-  const geo=els.map(e=>{const m=e.querySelector('.tr-med');return {h:e.offsetHeight,L:e.offsetLeft,ax:m.offsetLeft+m.offsetWidth/2,ay:m.offsetTop+m.offsetHeight/2}});
+  const geo=els.map(e=>{const m=e.querySelector('.tr-med');return {h:e.offsetHeight,L:e.offsetLeft,ax:m.offsetLeft+m.offsetWidth/2,ay:m.offsetTop+m.offsetHeight/2,mr:m.offsetWidth/2}});
   // spacing on the ground: the tilt shortens distances, so leave enough room that no card covers its neighbour
-  const gap=i=>Math.max(130,(geo[i].ay+geo[i+1].h-geo[i+1].ay+18)*1.38);
-  let H=PT+PB;for(let i=0;i<nodes.length-1;i++)H+=gap(i);
-  const pts=[];let y=H-PB;nodes.forEach((n,i)=>{if(i)y-=gap(i-1);pts.push([xs[i],y])});
-  const curI=nodes.findIndex(n=>n.state==='cur');
-  let litI=curI;if(litI<0)nodes.forEach((n,i)=>{if(['done','implied','pending'].includes(n.state))litI=i});
-  TRK.nodes=els.map((e,i)=>{e.style.transformOrigin=`${geo[i].ax.toFixed(1)}px ${geo[i].ay.toFixed(1)}px`;e.style.zIndex=300-i;
-    return {el:e,i,x:xs[i],y:pts[i][1],L:geo[i].L,ax:geo[i].ax,ay:geo[i].ay,st:nodes[i].state,tier:nodes[i].tier}});
+  const gap=i=>Math.max(main[i].minor||main[i+1].minor?70:130,(geo[i].ay+geo[i+1].h-geo[i+1].ay+16)*1.3);
+  const nm=main.length,bGeo=geo.slice(nm);
+  const gapB=brs.length?Math.max(170,(geo[nm-1].ay+Math.max(...bGeo.map(g=>g.h-g.ay))+40)*1.3):0;
+  const PTb=brs.length?Math.max(150,PT-gapB*.6):PT;
+  let H=PTb+PB+gapB;for(let i=0;i<nm-1;i++)H+=gap(i);
+  const ys=[];let y=H-PB;main.forEach((n,i)=>{if(i)y-=gap(i-1);ys.push(y)});
+  const yB=ys[nm-1]-gapB;
+  const curI=main.findIndex(n=>n.state==='cur');
+  let lastLit=-1;main.forEach((n,i)=>{if(['done','implied','pending'].includes(n.state))lastLit=i});
+  let litI=curI>=0?curI:lastLit;
+  if(curI>=0)for(let k=0;k<curI;k++)if(main[k].minor&&main[k].state!=='done'){litI=k-1;break}
+  TRK.nodes=els.map((e,i)=>{const b=i>=nm,x=b?bxs[i-nm]:xs[i],yy=b?yB:ys[i],n=b?brs[i-nm]:main[i];
+    e.style.transformOrigin=`${geo[i].ax.toFixed(1)}px ${geo[i].ay.toFixed(1)}px`;e.style.zIndex=b?320:300-i;
+    return {el:e,i,n,x,y:yy,L:geo[i].L,ax:geo[i].ax,ay:geo[i].ay,mr:Math.max(6,geo[i].mr),st:n.state,tier:n.tier||'',minor:!!n.minor,branch:!!n.branch}});
   // the road's centre line, sampled bottom to top, with ground normals for its width
   const smp=[],nodeS=[];const add=(x,y)=>smp.push([x,y]);
-  for(let k=0;k<8;k++)add(pts[0][0],H+80-(H+80-pts[0][1])*k/8);
-  nodeS.push(smp.length);add(pts[0][0],pts[0][1]);
-  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a[1]-b[1])*.5;
-    for(let k=1;k<=16;k++){const t=k/16,u=1-t;add(u*u*u*a[0]+3*u*u*t*a[0]+3*u*t*t*b[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*(a[1]-m)+3*u*t*t*(b[1]+m)+t*t*t*b[1])}
-    nodeS.push(smp.length-1)}
-  for(let j=0;j<smp.length;j++){const a=smp[Math.max(0,j-1)],b=smp[Math.min(smp.length-1,j+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;smp[j].push(-dy/l,dx/l)}
-  TRK.smp=smp;TRK.litS=litI>=0?nodeS[litI]:-1;TRK.focusI=curI>=0?curI:Math.max(0,litI);
-  Object.assign(TRK,{W,H,vw,vh,cy,oy:Math.round(vh*.16),d:Math.round(Math.max(540,vh*.78))});
+  for(let k=0;k<8;k++)add(xs[0],H+80-(H+80-ys[0])*k/8);
+  nodeS.push(smp.length);add(xs[0],ys[0]);
+  const cub=(a,b,k,n)=>{const t=k/n,u=1-t,m=(a[1]-b[1])*.5;return [u*u*u*a[0]+3*u*u*t*a[0]+3*u*t*t*b[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*(a[1]-m)+3*u*t*t*(b[1]+m)+t*t*t*b[1]]};
+  for(let i=1;i<nm;i++){const a=[xs[i-1],ys[i-1]],b=[xs[i],ys[i]],n=main[i].minor||main[i-1].minor?8:16;for(let k=1;k<=n;k++)add(...cub(a,b,k,n));nodeS.push(smp.length-1)}
+  const norm=arr=>{for(let j=0;j<arr.length;j++){const a=arr[Math.max(0,j-1)],b=arr[Math.min(arr.length-1,j+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;arr[j][2]=-dy/l;arr[j][3]=dx/l}return arr};
+  norm(smp);
+  // branches fork from the goal and run to their own starts
+  const G=[xs[nm-1],ys[nm-1]];
+  TRK.forks=brs.map((n,k)=>{const B=[bxs[k],yB],arr=[];for(let j=0;j<=14;j++)arr.push(cub(G,B,j,14));const foc=DB.focus&&DB.focus[p.id]===n.id;return {smp:norm(arr),lock:n.state==='lock',foc,dim:DB.focus&&DB.focus[p.id]&&!foc}});
+  TRK.smp=smp;TRK.nodeS=nodeS;TRK.litS=litI>=0?nodeS[litI]:-1;TRK.focusI=curI>=0?curI:Math.max(0,lastLit);TRK.goalI=nm-1;
+  Object.assign(TRK,{W,H,vw,vh,cy,oy:Math.round(vh*.16),d:Math.round(Math.max(560,vh*.85))});
   const col=p.color,gold='#ffd166';
-  TRK.fx=TRK.nodes.filter(n=>n.tier||n.st==='cur').map(n=>({n,c:n.tier?gold:col,R:n.tier==='goal'?62:n.tier==='level'?48:44,bh:n.tier==='goal'?250:n.tier==='level'?170:120,bw:n.tier==='goal'?70:n.tier==='level'?50:40,dim:n.st==='future'||n.st==='lock'}));
+  TRK.fx=TRK.nodes.filter(n=>!n.minor&&!n.branch&&(n.tier||n.st==='cur')).map(n=>({n,c:n.tier?gold:col,R:n.tier==='goal'?60:n.tier==='level'?46:42,bh:n.tier==='goal'?230:n.tier==='level'?150:110,bw:n.tier==='goal'?66:n.tier==='level'?46:38,dim:n.st==='future'||n.st==='lock'}));
   $('trRoad').innerHTML=`<defs>
-      <linearGradient id="bmG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${gold}" stop-opacity=".75"/><stop offset=".45" stop-color="${gold}" stop-opacity=".22"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></linearGradient>
-      <linearGradient id="bmA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${col}" stop-opacity=".7"/><stop offset=".5" stop-color="${col}" stop-opacity=".18"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient>
-      <radialGradient id="hlG"><stop offset=".35" stop-color="${gold}" stop-opacity="0"/><stop offset="1" stop-color="${gold}" stop-opacity=".35"/></radialGradient>
-      <radialGradient id="hlA"><stop offset=".35" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity=".35"/></radialGradient></defs>
-    <path id="rdBase" fill="${col}" fill-opacity=".1" stroke="${col}" stroke-opacity=".38" stroke-width="1.2" stroke-linejoin="round"/>
-    <path id="rdDots" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
-    <path id="rdGlow" fill="${col}" fill-opacity=".28"/>
+      <linearGradient id="bmG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${gold}" stop-opacity=".6"/><stop offset=".45" stop-color="${gold}" stop-opacity=".16"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></linearGradient>
+      <linearGradient id="bmA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset=".5" stop-color="${col}" stop-opacity=".14"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient>
+      <radialGradient id="hlG"><stop offset=".3" stop-color="${gold}" stop-opacity="0"/><stop offset="1" stop-color="${gold}" stop-opacity=".3"/></radialGradient>
+      <radialGradient id="hlA"><stop offset=".3" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity=".3"/></radialGradient></defs>
+    <path id="rdHaze" fill="${col}" fill-opacity=".05"/>
+    <path id="rdBase" fill="${col}" fill-opacity=".07" stroke="${col}" stroke-opacity=".2" stroke-width="1" stroke-linejoin="round"/>
+    ${TRK.forks.map((f,k)=>`<path id="fk${k}" fill="none" stroke="${col}" stroke-width="${f.foc?3:2}" stroke-linecap="round" stroke-opacity="${f.lock?.3:f.dim?.35:.75}"${f.lock?' stroke-dasharray="3 8"':''}/>`).join('')}
+    <path id="rdDots" fill="none" stroke="${col}" stroke-opacity=".6" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <path id="rdGlow" fill="${col}" fill-opacity=".22"/>
     <path id="rdLit" fill="${col}"/>
-    <path id="rdFlow" class="tr-flow" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/>
-    ${TRK.fx.map((f,k)=>`<ellipse id="hl${k}" class="tr-halo" fill="url(#${f.c===gold?'hlG':'hlA'})" stroke="${f.c}" stroke-width="1.6" stroke-opacity="${f.dim?.35:.8}"/>`).join('')}
+    <path id="rdFlow" class="tr-flow" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>
+    ${TRK.fx.map((f,k)=>`<ellipse id="hl${k}" class="tr-halo" fill="url(#${f.c===gold?'hlG':'hlA'})" stroke="${f.c}" stroke-width="1.4" stroke-opacity="${f.dim?.3:.7}"/>`).join('')}
     ${TRK.fx.map((f,k)=>`<rect id="bm${k}" class="tr-beam" rx="12" fill="url(#${f.c===gold?'bmG':'bmA'})" opacity="${f.dim?.45:1}"/>`).join('')}`;
   const road=$('trRoad');road.setAttribute('width',vw);road.setAttribute('height',vh);road.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
-  const st=$('trStage');st.style.height=vh+'px';st.style.marginBottom=(-vh)+'px';st.style.perspective=TRK.d+'px';st.style.perspectiveOrigin=`50% ${TRK.oy}px`;
-  const gr=$('trGround');gr.style.top=(cy-1700)+'px';gr.style.height='2200px';gr.style.transformOrigin='50% 1700px';
+  const st=$('trStage');st.style.height=vh+'px';st.style.marginBottom=(-vh)+'px';
   $('trSpacer').style.height=H+'px';
   const t=$('trail');t.style.setProperty('--accent',col);
   const gs=s.g[id];
-  $('trSec').textContent=p.sector.name+(p.sugg?' · suggested':'')+(gs&&gs.locked?' · locked':'')+(gs&&gs.paused?' · paused':'')+(p.parent&&DB.focus&&DB.focus[p.parent]===id?' · focus':'');$('trailTitle').textContent=p.name;
-  const lv=pathLevel(id,s),doneN=nodes.filter(n=>['done','implied','pending'].includes(n.state)).length;
-  $('trBadge').innerHTML=`LV <b class="num">${lv}</b><span class="of num">· ${doneN}/${nodes.length}</span>`;
-  $('trFoot').innerHTML=trailFoot(p,s,nodes[curI]);
+  $('trSec').textContent=(p.parent?`${pathById(p.parent).name} branch`:p.sector.name)+(p.sugg?' · suggested':'')+(gs&&gs.locked?' · locked':'')+(gs&&gs.paused?' · paused':'')+(p.parent&&DB.focus&&DB.focus[p.parent]===id?' · focus':'');$('trailTitle').textContent=p.name;
+  const lv=pathLevel(id,s),doneN=maj.filter(n=>['done','implied','pending'].includes(n.state)).length;
+  $('trBadge').innerHTML=`LV <b class="num">${lv}</b><span class="of num">· ${doneN}/${maj.length}</span>`;
+  $('trBack').setAttribute('aria-label',TRK.back?`Back to ${pathById(TRK.back).name}`:'Back to the tree');
+  $('trFoot').innerHTML=trailFoot(p,s,maj.find(n=>n.state==='cur'));
   bindCards();
-  const newCur=curI>=0?nodes[curI].key:null;
+  track.querySelectorAll('[data-branch]').forEach(b=>{const go=()=>{const r=b.querySelector('.tr-med').getBoundingClientRect();openTrail(b.dataset.branch,r.left+r.width/2,r.top+r.height/2,{fromTrail:true,back:id})};
+    b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   // park the camera so the current stage and its whole card sit above the Log button
-  const fn=TRK.nodes[TRK.focusI],want=Math.min(cy,vh-$('trFoot').offsetHeight-18-(geo[TRK.focusI].h-fn.ay)*.92);
+  const fi=TRK.focusI,want=Math.min(cy,vh-$('trFoot').offsetHeight-18-(geo[fi].h-geo[fi].ay)*.92);
   let lo=-1400,hi=0;const sn=Math.sin(TH),cs=Math.cos(TH),dd=TRK.d,oy=TRK.oy;
   for(let k=0;k<32;k++){const m=(lo+hi)/2,f=dd/(dd-m*sn),yy=oy+(cy+m*cs-oy)*f;if(yy>want)hi=m;else lo=m}
-  if(jump||newCur!==trailCur){const target=pts[TRK.focusI][1],top=Math.max(0,Math.min(H-vh,target-cy-(lo+hi)/2));
+  const newCur=curI>=0?main[curI].key:null;
+  if(jump||newCur!==trailCur){const top=Math.max(0,Math.min(H-vh,ys[fi]-cy-(lo+hi)/2));
     if(jump)sc.scrollTop=top;else setTimeout(()=>sc.scrollTo({top,behavior:RM.matches?'auto':'smooth'}),700)}
-  trailCur=newCur;trailFrame();
+  trailCur=newCur;if(TRK.spec)TRK.src=buildSrc(TRK.spec);trailFrame();
 }
+/* where the journey starts or ends: the path's own nodes in the tree (or one point) */
+function treeSpec(p,v){const m=tree.getScreenCTM();if(!m)return null;
+  const S=(x,y)=>{const wx=v.x+v.s*x,wy=v.y+v.s*y;return [m.a*wx+m.c*wy+m.e,m.b*wx+m.d*wy+m.f]},k=m.a*v.s;
+  if(p.parent){const q=pathById(p.parent);return {pt:S(...nodePos(q,nodeCount(q)-1))}}
+  const nodes=nodesOf(p,snapshot());
+  return {start:S(...posAt(p,0)),major:nodes.map((n,i)=>[...S(...nodePos(p,i)),(n.tier==='goal'?8.5:n.tier==='level'?6.5:n.c==='cur'?5.5:4.6)*k])}}
+function buildSrc(spec){if(!spec)return null;const T=TRK,ns=T.nodes,nm=T.goalI+1;
+  const at=i=>{const n=ns[i].n;if(spec.pt)return [spec.pt[0],spec.pt[1],3];
+    if(n.branch)return at(T.goalI);
+    if(n.minor){const a=spec.major[n.prevMj]||spec.start,b=spec.major[n.nextMj]||a;return [a[0]+(b[0]-a[0])*n.t,a[1]+(b[1]-a[1])*n.t,2.5]}
+    return spec.major[n.mj]||spec.major[spec.major.length-1]};
+  const node=ns.map((_,i)=>at(i)),start=spec.pt?[spec.pt[0],spec.pt[1]]:spec.start;
+  const smp=T.smp.map((q,j)=>{const S=T.nodeS;if(j<=S[0]){const t=S[0]?j/S[0]:1,b=node[0];return [start[0]+(b[0]-start[0])*t,start[1]+(b[1]-start[1])*t]}
+    let i=0;while(i<nm-1&&S[i+1]<j)i++;const a=node[i],b=node[Math.min(nm-1,i+1)],t=S[i+1]>S[i]?(j-S[i])/(S[i+1]-S[i]):1;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]});
+  return {node,smp,g:node[T.goalI]}}
 function trailFrame(now=performance.now()){
   const T=TRK,sc=$('trScroll');if(!T.nodes.length)return false;let anim=false;
+  if(T.mDur){const k=c01((now-T.mT0)/T.mDur);T.m=T.mFrom+(T.mTo-T.mFrom)*eIO(k);if(k<1)anim=true;else{T.mDur=0;T.m=T.mTo;const cb=T.after;T.after=null;if(cb)cb()}}
+  const m=T.m,S=m<1&&T.src&&T.src.node.length===T.nodes.length?T.src:null;
   if(RM.matches)T.th=TH;
-  else if(T.exit){const k=c01((now-T.exit)/420);T.th=T.th0*(1-eOut(k));anim=k<1}
-  else if(T.entry&&now-T.entry<1250){T.th=TH*eIO(c01((now-T.entry-80)/950));T.vth=0;anim=true}
+  else if(m<1){T.th=TH*m;T.vth=0}
   else{T.vth+=(T.thT-T.th)*.09;T.vth*=.8;T.th+=T.vth;if(Math.abs(T.thT-T.th)>.0004||Math.abs(T.vth)>.0004)anim=true;else T.th=T.thT}
-  const ek=!RM.matches&&T.entry?c01((now-T.entry)/1250):1;
-  // the camera starts further back on the road and travels forward to where you are
-  const top=sc.scrollTop+(1-eOut(ek))*T.vh*.6,s=Math.sin(T.th),c=Math.cos(T.th),d=T.d,cy=T.cy,oy=T.oy,ox=T.W/2,off=(T.vw-T.W)/2;
-  const P=(x,y)=>{const rel=y-top-cy,f=rel<0?d/(d-rel*s):1;return [ox+(x-ox)*f,oy+(cy+rel*c-oy)*f,f]};
-  for(const n of T.nodes){const [x,y,f]=P(n.x,n.y);let a=1;
-    if(ek<1){a=c01((now-T.entry-260-Math.abs(n.i-T.focusI)*80)/460);anim=true}
-    const fog=c01((f-.4)/.3),o=a*fog*(n.st==='future'&&!n.tier?.85:n.st==='lock'?.75:1),k=f*(.5+.5*eBack(a));
-    n.el.style.transform=`translate3d(${(x-n.L-n.ax).toFixed(1)}px,${(y-n.ay+(1-a)*34).toFixed(1)}px,0) scale(${k.toFixed(3)})`;
-    n.el.style.opacity=o.toFixed(3);n.el.style.visibility=o<.02||y<-260||y>T.vh+260?'hidden':'';
-    n.sx=x+off;n.sy=y;n.f=f;n.a=a;n.o=fog}
-  // the road: a ribbon with real width, so it narrows as it runs away from you
-  const N=T.smp.length,lim=ek<1?Math.floor(eOut(c01((now-T.entry)/1000))*(N-1)):N-1;
-  const pr=[];let j0=-1,j1=-1;
-  for(let j=0;j<=lim;j++){const q=T.smp[j],rel=q[1]-top-cy;if(rel>T.vh-cy+120)continue;if(rel<-1900)break;
-    const C=P(q[0],q[1]),D=P(q[0]+q[2],q[1]+q[3]);pr[j]=[C[0]+off,C[1],D[0]-C[0],D[1]-C[1]];if(j0<0)j0=j;j1=j}
+  const top=sc.scrollTop,s=Math.sin(T.th),c=Math.cos(T.th),d=T.d,cy=T.cy,oy=T.oy,ox=T.W/2,off=(T.vw-T.W)/2;
+  const P=(x,y)=>{const rel=y-top-cy,f=rel<0?d/(d-rel*s):1;return [ox+(x-ox)*f+off,oy+(cy+rel*c-oy)*f,f]};
+  const co=c01((m-.55)/.35);
+  for(const n of T.nodes){let [x,y,f]=P(n.x,n.y);const fog=c01((f-.4)/.3);
+    let k=f,o=fog*(n.st==='future'&&!n.tier&&!n.branch?.85:n.st==='lock'?.75:1);
+    if(S){const a=S.node[n.i];x=a[0]+(x-a[0])*m;y=a[1]+(y-a[1])*m;const k0=a[2]/n.mr;k=k0+(k-k0)*m;o=1+(o-1)*m;if(n.branch)o*=co}
+    n.el.style.transform=`translate3d(${(x-off-n.L-n.ax).toFixed(1)}px,${(y-n.ay).toFixed(1)}px,0) scale(${k.toFixed(3)})`;
+    n.el.style.opacity=o.toFixed(3);n.el.style.setProperty('--co',co.toFixed(2));
+    n.el.style.visibility=o<.02||y<-260||y>T.vh+260?'hidden':'';
+    n.sx=x;n.sy=y;n.f=f;n.o=o}
+  // the road: a band of light with real width, so it narrows as it runs away from you
+  const N=T.smp.length,pr=[],wk=.12+.88*m;let j0=-1,j1=-1;
+  for(let j=0;j<N;j++){const q=T.smp[j];
+    if(!S){const rel=q[1]-top-cy;if(rel>T.vh-cy+120)continue;if(rel<-1900)break}
+    const C=P(q[0],q[1]),D=P(q[0]+q[2],q[1]+q[3]);let cx=C[0],cyy=C[1];
+    if(S){const a=S.smp[j];cx=a[0]+(cx-a[0])*m;cyy=a[1]+(cyy-a[1])*m}
+    pr[j]=[cx,cyy,(D[0]-C[0])*wk,(D[1]-C[1])*wk];if(j0<0)j0=j;j1=j}
   const rib=(a,b,w)=>{if(a<0||b<=a)return '';let L='',R='';for(let j=a;j<=b;j++){const q=pr[j];if(!q)continue;L+=`L${(q[0]+q[2]*w).toFixed(1)} ${(q[1]+q[3]*w).toFixed(1)}`;R=`L${(q[0]-q[2]*w).toFixed(1)} ${(q[1]-q[3]*w).toFixed(1)}`+R}return L?'M'+L.slice(1)+R+'Z':''};
-  const line=(a,b)=>{if(a<0||b<=a)return '';let o='';for(let j=a;j<=b;j++){const q=pr[j];if(q)o+=`${o?'L':'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`}return o};
+  const line=(arr,a,b)=>{let o='';for(let j=a;j<=b;j++){const q=arr[j];if(q)o+=`${o?'L':'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`}return o};
   const lt=Math.min(j1,T.litS);
-  $('rdBase').setAttribute('d',rib(j0,j1,19));$('rdGlow').setAttribute('d',rib(j0,lt,13));$('rdLit').setAttribute('d',rib(j0,lt,5.5));
-  $('rdFlow').setAttribute('d',line(j0,lt));$('rdDots').setAttribute('d',line(Math.max(j0,T.litS),j1));
-  const sq=1-.6*s/Math.sin(TH);
-  T.fx.forEach((x,k)=>{const n=x.n,h=$('hl'+k),b=$('bm'+k);if(!h)return;const vis=n.a*n.o,f=n.f;
-    h.setAttribute('cx',n.sx.toFixed(1));h.setAttribute('cy',n.sy.toFixed(1));h.setAttribute('rx',(x.R*f).toFixed(1));h.setAttribute('ry',(x.R*f*Math.max(.3,sq)).toFixed(1));h.style.opacity=vis.toFixed(2);
-    const bw=x.bw*f,bh=x.bh*f*n.a;b.setAttribute('x',(n.sx-bw/2).toFixed(1));b.setAttribute('y',(n.sy-bh).toFixed(1));b.setAttribute('width',bw.toFixed(1));b.setAttribute('height',Math.max(0,bh).toFixed(1));b.style.opacity=vis.toFixed(2)});
-  const g=$('trGround');g.style.transform=`rotateX(${T.th.toFixed(4)}rad)`;g.style.backgroundPosition=`0 ${(-top).toFixed(1)}px`;g.style.opacity=(c01(s/Math.sin(TH))*.9).toFixed(2);
-  $('trStars1').style.transform=`translateY(${(-top*.06).toFixed(1)}px)`;$('trStars2').style.transform=`translateY(${(-top*.16).toFixed(1)}px)`;
+  $('rdHaze').setAttribute('d',rib(j0,j1,30));$('rdBase').setAttribute('d',rib(j0,j1,13));
+  $('rdGlow').setAttribute('d',rib(j0,lt,11));$('rdLit').setAttribute('d',rib(j0,lt,4.2));
+  $('rdFlow').setAttribute('d',lt>j0?line(pr,j0,lt):'');$('rdDots').setAttribute('d',line(pr,Math.max(j0,T.litS),j1));
+  T.forks.forEach((fk,k)=>{const el=$('fk'+k);if(!el)return;const arr=fk.smp.map(q=>{let [x,y]=P(q[0],q[1]);if(S){x=S.g[0]+(x-S.g[0])*m;y=S.g[1]+(y-S.g[1])*m}return [x,y]});
+    el.setAttribute('d',line(arr,0,arr.length-1));el.style.opacity=co.toFixed(2)});
+  const sq=1-.6*s/Math.sin(TH),fxo=c01((m-.4)/.5);
+  T.fx.forEach((x,k)=>{const n=x.n,h=$('hl'+k),b=$('bm'+k);if(!h)return;const vis=fxo*c01((n.f-.4)/.3),f=n.f;
+    h.setAttribute('cx',n.sx.toFixed(1));h.setAttribute('cy',n.sy.toFixed(1));h.setAttribute('rx',(x.R*f).toFixed(1));h.setAttribute('ry',(x.R*f*Math.max(.35,sq)).toFixed(1));h.style.opacity=vis.toFixed(2);
+    const bw=x.bw*f,bh=x.bh*f*fxo;b.setAttribute('x',(n.sx-bw/2).toFixed(1));b.setAttribute('y',(n.sy-bh).toFixed(1));b.setAttribute('width',bw.toFixed(1));b.setAttribute('height',Math.max(0,bh).toFixed(1));b.style.opacity=vis.toFixed(2)});
+  // space around you: the trail's sky fades in as you arrive, and its stars and dust move at different depths
+  $('trBg').style.opacity=(T.bgKeep?1:c01((m-.08)/.6)).toFixed(3);
+  const ui=(T.bgKeep?1:c01((m-.6)/.4)).toFixed(3);$('trHead').style.opacity=ui;$('trFoot').style.opacity=ui;
+  $('trStars1').style.transform=`translateY(${(-top*.05).toFixed(1)}px)`;$('trStars2').style.transform=`translateY(${(-top*.14).toFixed(1)}px)`;
+  $('trStars3').style.transform=`translateY(${(-top*.32).toFixed(1)}px)`;$('trNeb').style.transform=`translateY(${(-top*.09).toFixed(1)}px)`;
   return anim;
 }
 function trKick(){if(!TRK.raf)TRK.raf=requestAnimationFrame(t=>{TRK.raf=0;if(trailFrame(t))trKick()})}
+function travel(to,ms,after){const T=TRK;if(RM.matches){T.m=to;T.mDur=0;trailFrame();if(after)after();return}
+  T.mFrom=T.m;T.mTo=to;T.mT0=performance.now();T.mDur=ms;T.after=after||null;trKick()}
 // 3D: the road tips further back while you scroll, and springs into place when you stop
 let tvY=0,tvT=0,tvTO=0;
 $('trScroll').addEventListener('scroll',()=>{const sc=$('trScroll');
-  if(!RM.matches&&!TRK.exit){const now=performance.now(),dt=Math.max(8,now-tvT),v=(sc.scrollTop-tvY)/dt;tvY=sc.scrollTop;tvT=now;
-    TRK.thT=TH+Math.max(-.16,Math.min(.16,-v*.06));clearTimeout(tvTO);tvTO=setTimeout(()=>{TRK.thT=TH;trKick()},110)}
+  if(!RM.matches&&TRK.m>=1){const now=performance.now(),dt=Math.max(8,now-tvT),v=(sc.scrollTop-tvY)/dt;tvY=sc.scrollTop;tvT=now;
+    TRK.thT=TH+Math.max(-.14,Math.min(.14,-v*.05));clearTimeout(tvTO);tvTO=setTimeout(()=>{TRK.thT=TH;trKick()},110)}
   trKick()},{passive:true});
 addEventListener('resize',()=>{if(trailPath)fillTrail(trailPath,snapshot(),true)});
 // shooting stars cross the sky now and then
 function shootStar(){if(RM.matches||document.hidden||trailPath)return;const s=document.createElement('i');s.className='shoot';
   s.style.left=(5+Math.random()*55)+'%';s.style.top=(4+Math.random()*45)+'%';$('sky').appendChild(s);requestAnimationFrame(()=>s.classList.add('go'));setTimeout(()=>s.remove(),1500)}
-(function starLoop(){setTimeout(()=>{shootStar();starLoop()},5000+Math.random()*9000)})();
-function warp(x,y,col){const sky=$('sky'),r=sky.getBoundingClientRect(),w=document.createElement('i');w.className='warp';
-  w.style.setProperty('--wx',(x-r.left)+'px');w.style.setProperty('--wy',(y-r.top)+'px');w.style.setProperty('--wc',col);sky.appendChild(w);
-  requestAnimationFrame(()=>w.classList.add('go'));setTimeout(()=>w.remove(),1100)}
-function openTrail(id,ox,oy){
+(function starLoop(){setTimeout(()=>{shootStar();starLoop()},4000+Math.random()*7000)})();
+function hideInTree(id){TRK.hideId=id;document.querySelectorAll('#world .path.away').forEach(e=>e.classList.remove('away'));if(id)document.querySelector(`#world [data-path="${id}"]`)?.classList.add('away')}
+function openTrail(id,ox,oy,opt={}){
   if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel();
-  const t=$('trail'),p=pathById(id);trailPath=id;trailCur=null;lastFocus=document.activeElement;
-  t.style.setProperty('--ox',(ox??innerWidth/2)+'px');t.style.setProperty('--oy',(oy??innerHeight/2)+'px');
-  t.inert=false;t.setAttribute('aria-hidden','false');
-  // the flight: the tree tips forward and the camera dives at the path; the road then rises out of it,
-  // flat at first, tilting into 3D while the camera travels up the road to your current stage
-  TRK.exit=0;TRK.entry=RM.matches?0:performance.now()+150;TRK.th=RM.matches?TH:0;TRK.vth=0;TRK.thT=TH;
+  const t=$('trail'),p=pathById(id),fromTrail=!!(opt.fromTrail&&trailPath);
+  if(!fromTrail&&!trailPath&&TRK.m<=0)lastFocus=document.activeElement;
+  if(!TRK.saved||(!trailPath&&TRK.m<=0))TRK.saved={...view};
+  trailPath=id;trailCur=null;TRK.back=opt.back||null;TRK.bgKeep=fromTrail;
+  t.inert=false;t.setAttribute('aria-hidden','false');t.classList.add('vis','open');
+  TRK.m=0;TRK.mDur=0;TRK.src=null;TRK.spec=null;TRK.th=RM.matches?TH:0;TRK.vth=0;TRK.thT=TH;
   fillTrail(id,snapshot(),true);
-  if(ox!=null&&!RM.matches){const u=toUser(ox,oy),wx=(u.x-view.x)/view.s,wy=(u.y-view.y)/view.s;tweenView({s:3.6,x:u.x-wx*3.6,y:u.y-wy*3.6},850);
-    const tr=$('tree'),r=tr.getBoundingClientRect();tr.style.transformOrigin=`${ox-r.left}px ${oy-r.top}px`;$('sky').classList.add('dive');
-    warp(ox,oy,p.color);burst(ox,oy,26,[p.color,'#fff'],{speed:10,grav:0,life:32,size:2.4})}
-  requestAnimationFrame(()=>{t.classList.add('open');trKick()});
+  TRK.spec=fromTrail?{pt:[ox,oy]}:treeSpec(p,TRK.saved);TRK.src=buildSrc(TRK.spec);
+  if(!fromTrail){hideInTree(p.parent?null:id);$('sky').classList.add('travel');
+    // the rest of the tree rushes past as the camera moves in toward the path
+    const sp=TRK.src,pts=sp?sp.node.slice(0,TRK.goalI+1):[],mx=pts.length?pts.reduce((a,q)=>a+q[0],0)/pts.length:innerWidth/2,my=pts.length?pts.reduce((a,q)=>a+q[1],0)/pts.length:innerHeight/2;
+    const u=toUser(mx,my),wx=(u.x-TRK.saved.x)/TRK.saved.s,wy=(u.y-TRK.saved.y)/TRK.saved.s,ns=TRK.saved.s*2.4;
+    if(!RM.matches)tweenView({s:ns,x:u.x-wx*ns,y:u.y-wy*ns},1000)}
+  trailFrame();travel(1,fromTrail?650:1000);
   sfx.fly();haptic('press');setTimeout(()=>$('trBack').focus({preventScroll:true}),80);
 }
-function closeTrail(){const t=$('trail');t.classList.remove('open');t.setAttribute('aria-hidden','true');trailPath=null;
-  TRK.th0=TRK.th;TRK.exit=performance.now();TRK.entry=0;trKick();
-  const tr=$('tree');tr.style.transition='transform .75s cubic-bezier(.2,.8,.2,1)';tr.style.transform='';$('sky').classList.remove('dive');
-  tweenView({s:1,x:0,y:0},560);whoosh(0,.4,.03);setTimeout(()=>{if(!trailPath)t.inert=true},500);
+function closeTrail(){
+  if(TRK.back&&trailPath){const b=TRK.back;openTrail(b,innerWidth/2,innerHeight*.25,{fromTrail:true});return}
+  const t=$('trail'),id=trailPath;if(!id)return;t.classList.remove('open');t.setAttribute('aria-hidden','true');trailPath=null;
+  TRK.bgKeep=false;TRK.spec=treeSpec(pathById(id),TRK.saved||view);TRK.src=buildSrc(TRK.spec);
+  $('sky').classList.remove('travel');if(TRK.saved)tweenView(TRK.saved,800);
+  travel(0,800,()=>{if(trailPath)return;t.classList.remove('vis');t.inert=true;hideInTree(null);TRK.saved=null});
+  whoosh(0,.4,.018);
   if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 $('trBack').onclick=closeTrail;
 
