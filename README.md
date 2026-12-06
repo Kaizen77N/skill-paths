@@ -32,6 +32,8 @@ Data lives in the browser's localStorage on each device. Use the ••• menu 
 
 13. **Gestures in a path**: scroll back past the start to pull the camera back to the overview; swipe sideways (or arrow keys and side buttons on a computer) to the neighbouring path in the same category.
 
+14. **Several skill trees and the reward core** (2026-12-06, evening): Physical, Stunting and Coaching are separate trees around the same "You". At whole-tree zoom a sideways swipe flies to the next tree (zoomed in, a drag still pans); the switcher at the top, arrow keys and a sideways trackpad scroll do the same. Each tree has its own level from its own paths, and its own colour. Stunting and Coaching are drafts (`../discovery/Trees-draft.md`). When the XP ring fills, "You" turns gold and says Level up; tapping it (or the header chip) claims the level with a big moment. Undo can take a claimed level back.
+
 ## Tested in the in-app browser (390×844 and 1280×800)
 Pull-up and handstand flows up to Goal completed; one mastery goal per attempt; pending-video lock-in; Undo (it also takes back the Kaizen mark); personal bests; reload persistence; backup export and import; mute; press states; results history with removal. Constellation: 33 paths and 169 nodes render; a real tap opens the right panel; a real drag pans; zoom and recenter work; locked paths explain what opens them; logging from the panel and from the strip both work.
 

@@ -184,6 +184,7 @@ button.last.is-pressed .more{transform:scale(.92);filter:brightness(1.4);transit
 .toast button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:750}
 .moment{position:fixed;inset:0;z-index:25;display:grid;place-items:center;pointer-events:none;opacity:0}
 .moment.show{opacity:1}
+.moment:not(.show){pointer-events:none!important}
 .moment .m-in{text-align:center;transform:scale(.6);opacity:0}
 .moment.show .m-in{animation:momentIn .7s var(--spring) forwards}
 @keyframes momentIn{to{transform:scale(1);opacity:1}}
@@ -524,13 +525,47 @@ header .grow{display:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.12s!important}
   .card{transform:none}
 }
+/* ---------- several trees: the switcher, and the reward core ---------- */
+.tree-bar{position:absolute;z-index:3;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:3px;border-radius:99px;
+  background:rgba(11,13,18,.62);border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tree-bar button{width:38px;height:38px;border:0;background:none;color:var(--muted);border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
+.tree-bar button:active{background:rgba(255,255,255,.08)}
+.tree-bar svg{width:18px;height:18px}
+@media (min-width:700px){.tree-bar{left:14px;transform:none}}
+.tree-bar[hidden]{display:none}
+.tb-mid{display:flex;flex-direction:column;align-items:center;min-width:124px;padding:0 4px;line-height:1.1}
+.tb-name{font-size:14px;font-weight:800;color:#fff;display:flex;gap:6px;align-items:baseline}
+.tb-name small{font-size:11px;font-weight:800;color:var(--tc,#ffd166)}
+.tb-name.pop{animation:tbpop .8s var(--spring)}
+@keyframes tbpop{40%{transform:scale(1.25)}}
+.tb-dots{display:flex;gap:5px;margin-top:4px}
+.tb-dots i{width:5px;height:5px;border-radius:3px;background:#3a4054;transition:width .3s,background .3s}
+.tb-dots i.on{width:14px;background:var(--tc,#fff)}
+.tb-draft{white-space:nowrap;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:800;margin-top:3px}
+.sky[data-tree="stunt"]{background:radial-gradient(55% 50% at 50% 50%,#2c1531 0%,#12121f 62%,#0b0d12 100%)}
+.sky[data-tree="coach"]{background:radial-gradient(55% 50% at 50% 50%,#2b2314 0%,#12131b 62%,#0b0d12 100%)}
+button.me-lv{font:inherit;cursor:pointer}
+.me-lv.ready{border-color:#ffd166;color:#ffe3a3;animation:chipReady 1.6s ease-in-out infinite}
+@keyframes chipReady{50%{box-shadow:0 0 22px -2px #ffd166}}
+.core.ready{cursor:pointer}
+.core.ready .core-ring{stroke:#ffd166;animation:ringReady 1.4s ease-in-out infinite}
+@keyframes ringReady{50%{stroke-width:6.5}}
+.core.ready .core-halo{stroke:#ffd166;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:readyHalo 1.6s ease-out infinite}
+@keyframes readyHalo{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.55);opacity:0}}
+.core.ready .core-ball{transform-box:fill-box;transform-origin:center;animation:readyBall 1.6s ease-in-out infinite}
+@keyframes readyBall{50%{transform:scale(1.09)}}
+.core-t.up{font-size:11px;fill:#3a2400;letter-spacing:.02em}
+.core-s.up{fill:#6a4300}
+.flash{position:fixed;inset:0;z-index:24;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(255,228,160,.6),transparent 62%);animation:flash 1s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.core.ready *,.me-lv.ready,.tb-name.pop{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="title"><h1>Today</h1><span class="date" id="date"></span></div>
-    <span class="me-lv" id="meLv" role="status"></span>
+    <button class="me-lv" id="meLv"></button>
     <div class="grow"></div>
     <button class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="Mute sounds"></button>
     <button class="icon-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Backup menu">
@@ -548,15 +583,21 @@ header .grow{display:none}
     <div class="sky intro" id="sky">
       <div class="stars" id="stars1" aria-hidden="true"></div>
       <div class="stars" id="stars2" aria-hidden="true"></div>
+      <div class="tree-bar" id="treeBar">
+        <button id="treePrev" aria-label="Previous skill tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="tb-mid" aria-live="polite"><span class="tb-name" id="treeName"></span><span class="tb-dots" id="treeDots" aria-hidden="true"></span><span class="tb-draft" id="treeDraft" hidden>Draft · correct me</span></div>
+        <button id="treeNext" aria-label="Next skill tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
       <svg id="tree" viewBox="-305 -305 610 610" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Skill tree: all paths around you. Pinch to zoom, tap a path to open it.">
         <defs>
           <radialGradient id="coreG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".55" stop-color="#e5243b"/><stop offset="1" stop-color="#7a0f1f"/></radialGradient>
+          <radialGradient id="coreGold" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#c47a00"/></radialGradient>
           <radialGradient id="hl" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
           <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
         <g id="world"></g>
       </svg>
-      <span class="zoom-hint" aria-hidden="true">Pinch to zoom · tap a path</span>
+      <span class="zoom-hint" aria-hidden="true">Swipe for your other trees · tap a path</span>
       <button class="orb" id="orb" hidden aria-label="A mystery challenge appeared. Open it"><span>?</span></button>
       <button class="icon-btn recenter" id="recenter" aria-label="Show the whole tree">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -827,7 +868,7 @@ function snapshot(){
   for(const q of ALL)if(!q.live){const x=genState(q,p,h);g[q.id]=x;
     x.st.forEach((y,i)=>{if(y.status==='done'||y.status==='pending')keys.add(`g:${q.id}:${i}:${y.tier||'s'}:${y.status}`)});
     if(q.gate&&DB.gates&&DB.gates[q.id])keys.add(`gate:${q.id}`);if(x.paused)keys.add(`paused:${q.id}`)}
-  return {p,h,g,keys,xp:xpOf(p,h,g)};
+  const xp=xpOf(p,h,g);return {p,h,g,keys,xp,txp:xpOf.tree};
 }
 
 function render(){
@@ -1028,6 +1069,7 @@ function celebrate(before,after,path,origin,undo){
     const m=k.match(/^hs:(hs\.f\d+):(\w+)$/);if(m)$('panel').querySelector(`[data-goal="${m[1]}:${m[2]}"]`)?.classList.add('pop')});
   toast(msg,undo);
   meCheck(before.xp,xpOf(after.p,after.h,after.g),x,y,tier==='goal'?2700:tier==='level'?1900:700);
+  treeCheck(before,after,path,tier==='goal'?2700:tier==='level'?1900:700);
   if(tier!=='tap')maybeSpawn(tier);
   $('announce').textContent=msg;
 }
@@ -1044,6 +1086,7 @@ function whoosh(t,d,g=.06){const c=ac();if(!c)return;const n=c.sampleRate*d,b=c.
   const v=c.createGain();v.gain.setValueAtTime(0,st);v.gain.linearRampToValueAtTime(g,st+d*.6);v.gain.exponentialRampToValueAtTime(.0001,st+d);s.connect(f).connect(v).connect(c.destination);s.start(st)}
 const sfx={
   fly(){whoosh(0,.7,.02)},
+  charge(){[523,659,784,988,1319].forEach((f,i)=>tone(f,i*.06,.3,'sine',.035))},
   tick(){tone(1400,0,.035,'triangle',.04)},
   tap(){tone(880,0,.06,'triangle',.06);tone(1320,.04,.07,'sine',.04)},
   pb(){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.055,.18,'triangle',.07));tone(3136,.24,.25,'sine',.03)},
@@ -1225,17 +1268,76 @@ const SECTORS=[
   P('e.sprint','20 m sprint','10 % faster than your baseline',[Bs,Pc(-.03),Pc(-.06),Pc(-.1)],{unit:'s',dir:'down'}),
   P('e.box','Box jump','+15 % on your baseline',[Bs,Pc(.05),Pc(.1),Pc(.15)],{unit:'cm'})]},
 ];
+// Stunting tree: a coach's draft for Didrik to correct (categories from him; stages are proposals).
+// Assumes partner stunting from the base's side; 'spotted' stages are done with a spotter.
+const STUNT=[
+ {id:'wu',name:'Walk-ups',color:'#ff5fa2',paths:[
+  P('st.hands','Walk-in to hands','5 of 5 clean',[Q('Walk-in to chest, spotted'),Q('Walk-in to hands, spotted'),Q('Walk-in to hands'),Q('Hands, 10 s hold'),Q('5 of 5 clean')]),
+  P('st.ext','Press extension','Walk-in extension, 5 of 5',[Q('Hands to extension, spotted'),Q('Press extension'),Q('Walk-in extension'),Q('Extension, 10 s'),Q('5 of 5 clean')]),
+  P('st.cupie','Cupie','Walk-in cupie, 5 of 5',[Q('Low one-arm, spotted'),Q('Press cupie, spotted'),Q('Press cupie'),Q('Walk-in cupie'),Q('5 of 5 clean')]),
+  P('st.lib','One-arm lib','Lib, 10 s',[Q('Low lib, spotted'),Q('Press lib'),Q('Lib, 3 s'),Q('Lib, 10 s')])]},
+ {id:'tos',name:'Tosses',color:'#ffb547',paths:[
+  P('st.thands','Toss hands','5 of 5 clean',[Q('Toss to chest'),Q('Toss hands, spotted'),Q('Toss hands'),Q('5 of 5 clean')]),
+  P('st.text','Toss extension','5 of 5 clean',[Q('Toss to high hands, spotted'),Q('Toss extension, spotted'),Q('Toss extension'),Q('Toss extension, 10 s'),Q('5 of 5 clean')]),
+  P('st.tcupie','Toss cupie','5 of 5 clean',[Q('Hands to cupie pop'),Q('Toss cupie, spotted'),Q('Toss cupie'),Q('5 of 5 clean')]),
+  P('st.fullup','Full-up','Full-up to cupie',[Q('Half-up to hands'),Q('Full-up to hands, spotted'),Q('Full-up to hands'),Q('Full-up to extension'),Q('Full-up to cupie')])]},
+ {id:'tra',name:'Transitions',color:'#5be1ff',paths:[
+  P('st.tick','Tick-tock','Lib tick-tock',[Q('Tick-tock at hands, spotted'),Q('Tick-tock at hands'),Q('Tick-tock at extension'),Q('Lib tick-tock')]),
+  P('st.switch','Switch-up','Switch-up to lib',[Q('Switch-up at hands'),Q('Switch-up to extension, spotted'),Q('Switch-up to extension'),Q('Switch-up to lib')]),
+  P('st.pop1','Pop to one-arm','5 of 5 clean',[Q('Hands to cupie pop, spotted'),Q('Hands to cupie pop'),Q('Extension to cupie'),Q('5 of 5 clean')])]},
+ {id:'dis',name:'Dismounts',color:'#9b7bff',paths:[
+  P('st.cradle','Cradle','Cradle from cupie',[Q('Pop down'),Q('Cradle from hands'),Q('Cradle from extension'),Q('Cradle from cupie')]),
+  P('st.fdown','Full-down','Full-down from cupie',[Q('Full-down from hands'),Q('Full-down from extension, spotted'),Q('Full-down from extension'),Q('Full-down from cupie')]),
+  P('st.ddown','Double-down','Double-down from cupie',[Q('Full-down from cupie, 5 of 5'),Q('Double-down from extension, spotted'),Q('Double-down from extension'),Q('Double-down from cupie')])]},
+ {id:'inv',name:'Inversions',color:'#6dffa8',paths:[
+  P('st.rewind','Rewind','Rewind to extension',[Q('Tuck drill into a catch'),Q('Rewind to chest, spotted'),Q('Rewind to hands'),Q('Rewind to extension')],{sugg:1})]},
+];
+// Coaching tree: a draft. A teaching goal is a skill you have not yet taught someone to do perfectly.
+const TEACH=()=>[Q('Progression ready'),Q('Spotted reps'),Q('First solo landing'),Q('5 of 5 solo'),Q('Perfect technique on video')],
+  SPOT=()=>[Q('Drill spots'),Q('Spot with a second coach'),Q('10 solo spots'),Q('50 solo spots')],
+  PROG=()=>[Q('Drafted'),Q('Tested with one athlete'),Q('Refined'),Q('Worked for 3 athletes'),Q('Written up')];
+const COACH=[
+ {id:'teach',name:'Teaching',color:'#ffd166',paths:[
+  P('co.bhs','Teach a back handspring','Perfect technique on video',TEACH()),
+  P('co.tuck','Teach a standing back tuck','Perfect technique on video',TEACH()),
+  P('co.rbt','Teach a round-off handspring tuck','Perfect technique on video',TEACH()),
+  P('co.layout','Teach a layout','Perfect technique on video',TEACH()),
+  P('co.full','Teach a full','Perfect technique on video',TEACH()),
+  P('co.text','Teach a toss extension','Perfect technique on video',TEACH()),
+  P('co.fullup','Teach a full-up','Perfect technique on video',TEACH())]},
+ {id:'spot',name:'Hands-on',color:'#7dffb2',paths:[
+  P('co.sbhs','Spot a back handspring','50 solo spots',SPOT()),
+  P('co.stuck','Spot a standing tuck','50 solo spots',SPOT()),
+  P('co.slayout','Spot a layout','50 solo spots',SPOT()),
+  P('co.sfull','Spot a full','50 solo spots',SPOT()),
+  P('co.stoss','Spot a toss extension','50 solo spots',SPOT())]},
+ {id:'prog',name:'Progressions',color:'#5bc8ff',paths:[
+  P('co.pbhs','Back handspring progression','Written up',PROG()),
+  P('co.ptuck','Standing tuck progression','Written up',PROG()),
+  P('co.pfull','Full-twist progression','Written up',PROG()),
+  P('co.pstunt','Toss stunt progression','Written up',PROG()),
+  P('co.pflex','Flexibility progression','Written up',PROG(),{sugg:1})]},
+ {id:'craft',name:'Craft',color:'#c79bff',paths:[
+  P('co.video','Video feedback','Feedback within 24 h, 5 times',[Q('First full breakdown'),Q('10 athletes reviewed'),Q('An athlete fixes a fault from it'),Q('Feedback within 24 h, 5 times')],{sugg:1}),
+  P('co.plan','Session plans','A season plan',[Q('First written plan'),Q('10 plans used'),Q('A season plan')],{sugg:1})]},
+];
+
 const ALL=[];
 const R0=50,L=250,TW=0.32;
 const LP=185; // parents with branches end here, and their branches fork outward from that tip
 const nodeR=(p,i)=>R0+(lenOf(p)-R0)*(i+1)/nodeCount(p);
 const lenOf=p=>L;
-let SLOT=0;
-(function layout(){const n=SECTORS.reduce((a,s)=>a+s.paths.filter(p=>!p.parent).length,0)+SECTORS.length;SLOT=2*Math.PI/n;let i=.5;
-  for(const s of SECTORS){const a0=i;for(const p of s.paths){p.sector=s;p.color=p.color||s.color;ALL.push(p);if(p.parent)continue;p.theta=i*SLOT;i++}s.mid=(a0+i-1)/2*SLOT;i++}
-  // turn the tree so the live Bodyweight sector points up, where a portrait phone has room
-  const rot=-SECTORS.find(s=>s.id==="bw").mid;for(const s of SECTORS){s.mid+=rot;for(const p of s.paths)if(!p.parent)p.theta+=rot}
+// each tree is its own world around you; swipe sideways on the overview to fly to the next one
+const TREES=[
+ {id:'phys',name:'Physical',color:'#ff4d5e',sectors:SECTORS,up:'bw'},
+ {id:'stunt',name:'Stunting',color:'#ff5fa2',sectors:STUNT,up:'tos',draft:1,hidden:1},
+ {id:'coach',name:'Coaching',color:'#ffd166',sectors:COACH,up:'teach',draft:1,hidden:1}].filter(t=>!t.hidden); // drafts stay hidden until their content is ready
+(function layout(){for(const T of TREES){const S=T.sectors,n=S.reduce((a,s)=>a+s.paths.filter(p=>!p.parent).length,0)+S.length,slot=2*Math.PI/n;let i=.5;
+  for(const s of S){const a0=i;s.tree=T;for(const p of s.paths){p.sector=s;p.tree=T;p.color=p.color||s.color;ALL.push(p);if(p.parent)continue;p.theta=i*slot;i++}s.mid=(a0+i-1)/2*slot;i++}
+  // turn each tree so its main sector points up, where a portrait phone has room
+  const rot=-(S.find(s=>s.id===T.up)||S[0]).mid;for(const s of S){s.mid+=rot;for(const p of s.paths)if(!p.parent)p.theta+=rot}}
   for(const p of ALL)if(p.parent)p.theta=ALL.find(q=>q.id===p.parent).theta})();
+let TREE=TREES.find(t=>t.id===DB.settings.tree)||TREES[0];
 const pathById=id=>ALL.find(p=>p.id===id);
 const ang=(p,r)=>p.theta-Math.PI/2+TW*(r-R0)/300;
 const pt=(p,r)=>{const a=ang(p,r);return [r*Math.cos(a),r*Math.sin(a)]};
@@ -1281,7 +1383,7 @@ function drawTree(s){
   const lit=!!DB.kaizen[dayOf(Date.now())];
   let g=[100,175,250].map(r=>`<circle class="ring" r="${r}"/>`).join('');
   HIT=[];
-  ALL.filter(p=>!p.parent).forEach((p,pi)=>{
+  ALL.filter(p=>!p.parent&&p.tree===TREE).forEach((p,pi)=>{
     const nodes=nodesOf(p,s),lock=nodes[0].c==='lock',n=nodes.length;
     for(let k=0;k<=24;k++){const [x,y]=posAt(p,k/24);HIT.push({id:p.id,x,y})}
     const gs=s.g&&s.g[p.id],paused=gs&&gs.paused,unfocused=p.parent&&DB.focus&&DB.focus[p.parent]&&DB.focus[p.parent]!==p.id,focused=p.parent&&DB.focus&&DB.focus[p.parent]===p.id;
@@ -1298,14 +1400,15 @@ function drawTree(s){
     h+=`<text class="p-lbl${p.live?' live':''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${Math.abs(lx)<25?'middle':lx>0?'start':'end'}" dominant-baseline="middle">${esc(p.name)}</text></g>`;
     g+=h;
   });
-  for(const sec of SECTORS){const R=L+42,a=sec.mid-Math.PI/2+TW*(R-R0)/300,x=Math.max(-238,Math.min(238,R*Math.cos(a))),y=R*Math.sin(a);
+  for(const sec of TREE.sectors){const R=L+42,a=sec.mid-Math.PI/2+TW*(R-R0)/300,x=Math.max(-238,Math.min(238,R*Math.cos(a))),y=R*Math.sin(a);
     g+=`<text class="sec-lbl" x="${x.toFixed(0)}" y="${y.toFixed(0)}" fill="${sec.color}" text-anchor="middle" dominant-baseline="middle">${sec.name}</text>`}
-  const me=meLevel(s.xp),C=2*Math.PI*37;
-  g+=`<g class="core${lit?' lit':''}" data-core><circle class="core-halo" r="44"/>
+  // when the XP ring is full, "You" turns gold and becomes the button that claims the level-up
+  const me=lvState(s.xp),C=2*Math.PI*37,frac=me.ready?1:me.into/me.need;CORE_READY=me.ready;
+  g+=`<g class="core${lit?' lit':''}${me.ready?' ready':''}" data-core><circle class="core-halo" r="44"/>
     <circle r="37" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
-    <circle class="core-ring" r="37" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="${(C*me.into/me.need).toFixed(1)} ${C.toFixed(1)}"/>
-    <circle r="30" fill="url(#coreG)"/><text class="core-t" y="1">LV ${me.n}</text><text class="core-s" y="15">you</text></g>`;
-  drawMe(s.xp);
+    <circle class="core-ring" r="37" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}"/>
+    <circle class="core-ball" r="30" fill="url(#${me.ready?'coreGold':'coreG'})"/>${me.ready?'<text class="core-t up" y="0">LEVEL UP</text><text class="core-s up" y="13">tap</text>':`<text class="core-t" y="1">LV ${me.shown}</text><text class="core-s" y="15">you</text>`}</g>`;
+  drawMe(s.xp);drawTreeBar(s);$('sky').dataset.tree=TREE.id;
   $('world').innerHTML=g;
   $('world').querySelectorAll('[data-path]').forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPanel(el.dataset.path)}});
   const sky=$('sky');if(sky.classList.contains('intro'))setTimeout(()=>sky.classList.remove('intro'),1600);
@@ -1321,8 +1424,8 @@ function applyView(){world.setAttribute('transform',`translate(${view.x.toFixed(
   const m=tree.getScreenCTM(),k=m?m.a:1;
   $('stars1').style.transform=`translate(${view.x*k*.12}px,${view.y*k*.12}px)`;$('stars2').style.transform=`translate(${view.x*k*.3}px,${view.y*k*.3}px)`}
 function zoomAt(cx,cy,ns){const u=toUser(cx,cy),wx=(u.x-view.x)/view.s,wy=(u.y-view.y)/view.s;view.s=clampS(ns);view.x=u.x-wx*view.s;view.y=u.y-wy*view.s;applyView()}
-function tweenView(to,ms=380){if(RM.matches){Object.assign(view,to);applyView();return}const from={...view},t0=performance.now();
-  const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);view.s=from.s+(to.s-from.s)*e;view.x=from.x+(to.x-from.x)*e;view.y=from.y+(to.y-from.y)*e;applyView();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function tweenView(to,ms=380,done){if(RM.matches){Object.assign(view,to);applyView();if(done)done();return}const from={...view},t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);view.s=from.s+(to.s-from.s)*e;view.x=from.x+(to.x-from.x)*e;view.y=from.y+(to.y-from.y)*e;applyView();if(k<1)requestAnimationFrame(step);else if(done)done()};requestAnimationFrame(step)}
 const ptrs=new Map();let gst=null;
 function gesture(){const a=[...ptrs.values()];if(a.length===1)return {n:1,cx:a[0].x,cy:a[0].y,d:1};const [p,q]=a;return {n:2,cx:(p.x+q.x)/2,cy:(p.y+q.y)/2,d:Math.max(1,Math.hypot(p.x-q.x,p.y-q.y))}}
 function startGesture(moved){gst={...gesture(),vx:view.x,vy:view.y,vs:view.s,t:gst&&gst.t||Date.now(),moved}}
@@ -1330,7 +1433,10 @@ tree.addEventListener('pointerdown',e=>{try{tree.setPointerCapture(e.pointerId)}
 tree.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gst)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const g=gesture(),m=tree.getScreenCTM(),k=m?m.a:1;
   if(g.n!==gst.n){startGesture(true);return}
-  if(g.n===1){const dx=(g.cx-gst.cx)/k,dy=(g.cy-gst.cy)/k;if(Math.hypot(g.cx-gst.cx,g.cy-gst.cy)>7)gst.moved=true;if(!gst.moved)return;view.x=gst.vx+dx;view.y=gst.vy+dy;applyView();
+  if(g.n===1){const dx=(g.cx-gst.cx)/k,dy=(g.cy-gst.cy)/k;if(Math.hypot(g.cx-gst.cx,g.cy-gst.cy)>7)gst.moved=true;if(!gst.moved)return;
+    // at whole-tree zoom a sideways drag is a swipe to the next tree (like photos in Photos); zoomed in, it pans
+    if(gst.swipe==null)gst.swipe=!trailPath&&TREES.length>1&&gst.vs<=1.15&&Math.abs(g.cx-gst.cx)>Math.abs(g.cy-gst.cy)*1.2;
+    if(gst.swipe){view.x=gst.vx+dx;view.y=gst.vy;view.s=Math.max(.55,gst.vs*(1-Math.abs(g.cx-gst.cx)/1400))}else{view.x=gst.vx+dx;view.y=gst.vy+dy}applyView();
     // 3D: the tree tilts with the drag like a disc in space, then springs back on release
     if(!RM.matches){const now=performance.now(),dt=Math.max(8,now-(gst.lt||now-16)),vx=(e.clientX-(gst.lx??e.clientX))/dt,vy=(e.clientY-(gst.ly??e.clientY))/dt;
       gst.tx=(gst.tx||0)*.75+Math.max(-14,Math.min(14,vx*22))*.25;gst.ty=(gst.ty||0)*.75+Math.max(-14,Math.min(14,-vy*22))*.25;gst.lt=now;gst.lx=e.clientX;gst.ly=e.clientY;
@@ -1339,12 +1445,17 @@ tree.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gst)return;p
     view.s=ns;view.x=u1.x-wx*ns;view.y=u1.y-wy*ns;gst.moved=true;applyView()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;const was=gst;ptrs.delete(e.pointerId);
   if(!ptrs.size&&tree.style.transform){tree.style.transition='transform .7s cubic-bezier(.34,1.56,.64,1)';tree.style.transform=''}
-  if(!ptrs.size){if(was&&!was.moved&&e.type==='pointerup'&&Date.now()-was.t<500)treeTap(e.clientX,e.clientY);gst=null}else startGesture(true)}
+  if(!ptrs.size){if(was&&was.swipe){const sx=e.clientX-was.cx;if(e.type==='pointerup'&&Math.abs(sx)>70)switchTree(sx<0?1:-1);else tweenView({s:was.vs,x:was.vx,y:was.vy},320)}
+    else if(was&&!was.moved&&e.type==='pointerup'&&Date.now()-was.t<500)treeTap(e.clientX,e.clientY);gst=null}else startGesture(true)}
 tree.addEventListener('pointerup',endPtr);tree.addEventListener('pointercancel',endPtr);
-tree.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,view.s*Math.exp(-e.deltaY*.0015))},{passive:false});
+let whX=0,whT=0,whLock=0;
+tree.addEventListener('wheel',e=>{e.preventDefault();
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const now=Date.now();if(now<whLock){whLock=now+250;return}
+    whX+=e.deltaX;clearTimeout(whT);whT=setTimeout(()=>whX=0,220);if(Math.abs(whX)>90){switchTree(whX>0?1:-1);whX=0;whLock=now+1100}return}
+  zoomAt(e.clientX,e.clientY,view.s*Math.exp(-e.deltaY*.0015))},{passive:false});
 function treeTap(cx,cy){
   const u=toUser(cx,cy),wx=(u.x-view.x)/view.s,wy=(u.y-view.y)/view.s,r=Math.hypot(wx,wy);
-  if(r<40){tweenView({s:1,x:0,y:0});return}
+  if(r<40){if(CORE_READY){claimLevel();return}tweenView({s:1,x:0,y:0});return}
   const m=tree.getScreenCTM(),k=(m?m.a:1)*view.s,thr=24/k;let best=null;
   for(const q of HIT){const d=Math.hypot(q.x-wx,q.y-wy);if(d<thr&&(!best||d<best.d))best={id:q.id,d}}
   if(best)openTrail(best.id,cx,cy);
@@ -1467,32 +1578,73 @@ $('mys').addEventListener('click',e=>{if(e.target===$('mys'))closeMys()});
 // XP is recomputed from the record every time, so Undo and removed results take it back automatically.
 const XP={stage:20,base:10,mastery:30,level:100,goal:300,kaizen:15};
 function xpOf(p,h,g){
-  let xp=0;
+  let xp=0;const T={};
   for(const st of PU){const x=p.st[st.id].status;if(x==='done'||x==='pending')xp+=XP.stage;if(x==='done'&&st.tier==='level')xp+=XP.level;if(x==='done'&&st.tier==='goal')xp+=XP.goal}
   if(h.w['hs.wbase'])xp+=XP.base;for(const k of ['hs.w3','hs.w20','hs.w30'])if(h.w[k])xp+=XP.stage;
   if(h.wallDone&&h.l1v)xp+=XP.level;if(h.fbase)xp+=XP.base;
   for(const f of FREE){const x=h.free[f.id];xp+=XP.mastery*x.count;if(x.mastered)xp+=XP.level}
   if(h.goalDone)xp+=XP.goal;
-  if(g)for(const id in g){const x=g[id],q=pathById(id);
-    x.st.forEach((y,i)=>{if(y.status==='done'||y.status==='pending')xp+=q.stages[i].base?XP.base:XP.stage;if(y.status==='done'&&y.tier==='level')xp+=XP.level;if(y.status==='done'&&y.tier==='goal')xp+=XP.goal});
-    if(q.gate&&DB.gates&&DB.gates[id])xp+=50}
+  T.phys=xp;
+  if(g)for(const id in g){const x=g[id],q=pathById(id);let v=0;
+    x.st.forEach((y,i)=>{if(y.status==='done'||y.status==='pending')v+=q.stages[i].base?XP.base:XP.stage;if(y.status==='done'&&y.tier==='level')v+=XP.level;if(y.status==='done'&&y.tier==='goal')v+=XP.goal});
+    if(q.gate&&DB.gates&&DB.gates[id])v+=50;xp+=v;T[q.tree.id]=(T[q.tree.id]||0)+v}
+  xpOf.tree=T;
   xp+=XP.kaizen*Object.keys(DB.kaizen||{}).length;
   xp+=((DB.mystery&&DB.mystery.done)||[]).reduce((a,m)=>a+(m.won?m.xp:Math.round(m.xp*.2)),0);
   return xp;
 }
 const needFor=n=>60+40*n; // XP from level n to n+1: early levels come fast, later ones slower
 function meLevel(xp){let n=1,left=xp;while(left>=needFor(n)){left-=needFor(n);n++}return {n,into:left,need:needFor(n)}}
-function drawMe(xp){const m=meLevel(xp);const el=$('meLv');if(!el)return m;
-  el.innerHTML=`<span>You</span><b class="num">LV ${m.n}</b><i style="--p:${(m.into/m.need*100).toFixed(1)}%"></i>`;
-  el.setAttribute('aria-label',`Your level ${m.n}, ${m.into} of ${m.need} XP to the next level`);return m}
+let CORE_READY=false;
+// overall level: the ring fills from XP, and each level is claimed by tapping "You"
+function lvState(xp){const m=meLevel(xp);
+  if(DB.claimed==null||DB.claimed>m.n){DB.claimed=m.n;persist()}
+  return {...m,shown:DB.claimed,ready:m.n>DB.claimed}}
+function drawMe(xp){const m=lvState(xp);const el=$('meLv');if(!el)return m;
+  el.classList.toggle('ready',m.ready);
+  el.innerHTML=m.ready?`<span>New</span><b class="num">LV ${m.shown+1}</b><i style="--p:100%"></i>`:`<span>You</span><b class="num">LV ${m.shown}</b><i style="--p:${(m.into/m.need*100).toFixed(1)}%"></i>`;
+  el.setAttribute('aria-label',m.ready?`Level ${m.shown+1} is ready. Tap to level up`:`Your level ${m.shown}, ${m.into} of ${m.need} XP to the next level`);return m}
+function claimLevel(){const s=snapshot(),m=lvState(s.xp);if(!m.ready)return;
+  DB.claimed=m.shown+1;persist();const n=DB.claimed,more=m.n>n;
+  const c=document.querySelector('[data-core]'),r=c&&c.getBoundingClientRect(),x=r&&r.width?r.left+r.width/2:innerWidth/2,y=r&&r.width?r.top+r.height/2:innerHeight/2;
+  sfx.level();haptic('level');
+  if(!RM.matches){const f=document.createElement('div');f.className='flash';f.style.setProperty('--fx',x+'px');f.style.setProperty('--fy',y+'px');document.body.appendChild(f);setTimeout(()=>f.remove(),1100);
+    ring(x,y,'#ffd166',320);setTimeout(()=>ring(x,y,'#ff4d5e',440),170);setTimeout(()=>ring(x,y,'#fff',560),340);
+    burst(x,y,150,['#ffd166','#ff4d5e','#fff','#ffb547'],{speed:13,life:90,size:4.5});
+    setTimeout(()=>burst(x,y,80,['#ffd166','#fff'],{speed:9,life:110,grav:.08,spread:Math.PI*.7}),260)}
+  drawTree(s);coreBoom();
+  moment('goal','You leveled up',`LV ${n}`,more?'Another level is waiting. Tap You again':`${s.xp.toLocaleString()} XP so far`,'#ffd166');
+  $('announce').textContent=`You reached level ${n}`}
+// each tree has its own level from its own paths
+function treeCheck(before,after,path,delay){const q=pathById(path);if(!q||!before.txp||!after.txp)return;
+  const T=q.tree,a=meLevel(before.txp[T.id]||0).n,b=meLevel(after.txp[T.id]||0).n;if(b<=a)return;
+  setTimeout(()=>{sfx.pb();const el=$('treeName');if(el&&T===TREE){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+    const bar=$('treeBar').getBoundingClientRect();floatXP(trailPath?innerWidth/2:bar.left+bar.width/2,trailPath?innerHeight*.3:bar.bottom+28,`${T.name} tree · LV ${b}`)},delay+1000)}
+function drawTreeBar(s){$('treeBar').hidden=TREES.length<2;document.querySelector('.zoom-hint').textContent=TREES.length>1?'Swipe for your other trees · tap a path':'Pinch to zoom · tap a path';const T=TREE,i=TREES.indexOf(T),N=TREES.length,lv=meLevel((s.txp||{})[T.id]||0).n;
+  $('treeBar').style.setProperty('--tc',T.color);
+  $('treeName').innerHTML=`${esc(T.name)} <small>LV ${lv}</small>`;
+  $('treeDots').innerHTML=TREES.map((t,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
+  $('treeDraft').hidden=!T.draft;
+  $('treePrev').setAttribute('aria-label',`Previous tree: ${TREES[(i-1+N)%N].name}`);$('treeNext').setAttribute('aria-label',`Next tree: ${TREES[(i+1)%N].name}`);
+  $('tree').setAttribute('aria-label',`${T.name} skill tree, ${i+1} of ${N}. Swipe sideways for your other trees, pinch to zoom, tap a path to open it.`)}
+// fly to the next tree: the camera pulls back from this one and travels into the next
+let treeBusy=false;
+function switchTree(dir){if(trailPath||treeBusy||TREES.length<2)return;
+  const i=TREES.indexOf(TREE),next=TREES[(i+dir+TREES.length)%TREES.length];
+  const land=()=>{TREE=next;DB.settings.tree=next.id;persist();if(!RM.matches)$('sky').classList.add('intro');render()};
+  if(RM.matches){land();Object.assign(view,{s:1,x:0,y:0});applyView();return}
+  treeBusy=true;sfx.fly();haptic('press');
+  tweenView({s:.3,x:-dir*560,y:0},300,()=>{land();Object.assign(view,{s:.3,x:dir*560,y:0});applyView();tweenView({s:1,x:0,y:0},640,()=>{treeBusy=false})})}
+
 function floatXP(x,y,txt){if(!txt)return;const d=document.createElement('div');d.className='xpf';d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';
   document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
 function meCheck(xpBefore,xpAfter,x,y,delay){
   const g=xpAfter-xpBefore;if(g>0)floatXP(x,y-24,`+${g} XP`);
   const a=meLevel(xpBefore).n,b=meLevel(xpAfter).n;
-  if(b>a)setTimeout(()=>{coreBoom();sfx.level();haptic('level');
-    const r=document.querySelector('[data-core]')?.getBoundingClientRect();if(r){ring(r.left+r.width/2,r.top+r.height/2,'#ff4d5e',300);burst(r.left+r.width/2,r.top+r.height/2,90,['#ff4d5e','#ffd166','#fff'],{speed:11,life:80})}
-    moment('level','You leveled up',`LV ${b}`,'Your overall level','#ff4d5e')},delay)}
+  // the ring fills and "You" turns gold; the level-up itself waits for your tap
+  if(b>a&&b>DB.claimed)setTimeout(()=>{sfx.charge();haptic('stage');coreBoom();
+    const r=document.querySelector('[data-core]')?.getBoundingClientRect();if(r&&r.width){ring(r.left+r.width/2,r.top+r.height/2,'#ffd166',120);floatXP(r.left+r.width/2,r.top-6,'Ring full · tap You')}
+    $('announce').textContent='Your XP ring is full. Tap You to level up.'},delay)}
 
 /* ---------- winding trail: one path, bottom (start) to top (goal) ---------- */
 let trailPath=null,trailCur=null;
@@ -1686,7 +1838,7 @@ function fillTrail(id,s,jump){
   const gs=s.g[id];
   const sib=siblings(id),si=sib.findIndex(q=>q.id===id);
   $('trPrev').setAttribute('aria-label',`Previous: ${sib[(si-1+sib.length)%sib.length].name}`);$('trNext').setAttribute('aria-label',`Next: ${sib[(si+1)%sib.length].name}`);
-  $('trSec').textContent=(p.parent?`${pathById(p.parent).name} branch`:p.sector.name)+(sib.length>1?` · ${si+1}/${sib.length}`:'')+(p.sugg?' · suggested':'')+(gs&&gs.locked?' · locked':'')+(gs&&gs.paused?' · paused':'')+(p.parent&&DB.focus&&DB.focus[p.parent]===id?' · focus':'');$('trailTitle').textContent=p.name;
+  $('trSec').textContent=(p.parent?`${pathById(p.parent).name} branch`:p.sector.name)+(sib.length>1?` · ${si+1}/${sib.length}`:'')+(p.sugg?' · suggested':'')+(p.tree&&p.tree.draft?' · draft':'')+(gs&&gs.locked?' · locked':'')+(gs&&gs.paused?' · paused':'')+(p.parent&&DB.focus&&DB.focus[p.parent]===id?' · focus':'');$('trailTitle').textContent=p.name;
   const lv=pathLevel(id,s),doneN=maj.filter(n=>['done','implied','pending'].includes(n.state)).length;
   $('trBadge').innerHTML=`LV <b class="num">${lv}</b><span class="of num">· ${doneN}/${maj.length}</span>`;
   $('trBack').setAttribute('aria-label',TRK.back?`Back to ${pathById(TRK.back).name}`:'Back to the tree');
@@ -1780,6 +1932,7 @@ function hideInTree(id){TRK.hideId=id;document.querySelectorAll('#world .path.aw
 function openTrail(id,ox,oy,opt={}){
   if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel();
   const t=$('trail'),p=pathById(id),fromTrail=!!(opt.fromTrail&&trailPath);
+  if(!fromTrail&&!trailPath&&p.tree!==TREE){TREE=p.tree;DB.settings.tree=TREE.id;persist();drawTree(snapshot());drawStrip(snapshot());bindCards()}
   if(!fromTrail&&!trailPath&&TRK.m<=0)lastFocus=document.activeElement;
   if(!TRK.saved||(!trailPath&&TRK.m<=0))TRK.saved={...view};
   trailPath=id;trailCur=null;TRK.back=opt.back||null;TRK.bgKeep=fromTrail;
@@ -1873,7 +2026,7 @@ function suggestions(s){
   for(const q of act){const g=s.g[q.id],st=q.stages[g.cur],x=g.st[g.cur];
     out.push({path:q.id,stage:g.cur,k:`${fids.includes(q.id)?'Focus':'Quick win'} · ${q.name}`,t:st.pct!=null&&x.t!=null?`${fmtNum(x.t)} ${q.unit}`:st.l,
       s:g.paused?'Paused · a green session resumes it':x.tier==='goal'?'Goal stage':x.tier==='level'?'Level stage':`Stage ${g.cur+1} of ${q.stages.length}`,log:1})}
-  const fresh=gen.filter(q=>!lastAt(q)&&!act.includes(q));
+  const fresh=gen.filter(q=>!lastAt(q)&&!act.includes(q)&&q.tree===TREE);
   if(fresh.length){const d=new Date(),q=fresh[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%fresh.length];
     out.push({path:q.id,k:`Try something new · ${q.sector.name}`,t:q.name,s:`Goal: ${q.goal}`})}
   return out;
@@ -1919,6 +2072,7 @@ $('vidChk').onchange=e=>{$('clip').hidden=!e.target.checked};
 $('saveClean').onclick=()=>save(true);$('saveNot').onclick=()=>save(false);$('saveRed').onclick=()=>save(false,'r');
 $('scrim').onclick=()=>{if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel()};
 addEventListener('keydown',e=>{if(trailPath&&!ctx&&!histPath&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){goSide(e.key==='ArrowLeft'?-1:1);return}
+  if(!trailPath&&!ctx&&!histPath&&!panelPath&&!$('mys').classList.contains('open')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){switchTree(e.key==='ArrowLeft'?-1:1);return}
   if(e.key==="Escape"){if(ctx)closeSheet();else if(histPath){}else if(trailPath)closeTrail();if(histPath)closeHist();if(panelPath)closePanel();$('menu').classList.remove('open');$('moment').classList.remove('show')}
   if(ctx&&e.key==='Enter'&&document.activeElement===$('val'))save(true)});
 function muteIcon(){const m=DB.settings.muted;$('muteBtn').setAttribute('aria-pressed',String(m));$('muteBtn').setAttribute('aria-label',m?'Unmute sounds':'Mute sounds');
@@ -1937,6 +2091,8 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';i
   catch(err){toast('That file isn’t a Skill Paths backup')}
   $('menu').classList.remove('open')};
 $('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+$('treePrev').onclick=()=>switchTree(-1);$('treeNext').onclick=()=>switchTree(1);
+$('meLv').onclick=()=>{if(CORE_READY)claimLevel()};
 muteIcon();render();placeOrb(false);
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
