@@ -26,6 +26,8 @@ Data lives in the browser's localStorage on each device. Use the ••• menu 
 9. **Suggested goals** (marked "suggested"): L-sit to V-sit, tuck front lever, Nordic curl, Copenhagen plank, plus the branch paths.
 10. **Motion**: twinkling stars, shooting stars, energy flowing along lit paths, and the trail tilting as you scroll. Only started paths glow at their current stage.
 
+11. **3D trail and fly-in** (2026-12-06, morning): the trail is a road on a tilted ground plane, projected every frame so the road, beams, halos and cards line up. Stages stand on it, shrink and fade with distance. Tapping a path tips the tree forward and dives into it with warp streaks; the road rises flat, tilts into 3D and the camera travels up it to the current stage. Level-ups and the goal are gold diamonds or a trophy with light beams, ground halos, gold-framed cards and their XP reward. The stars drift slowly.
+
 ## Tested in the in-app browser (390×844 and 1280×800)
 Pull-up and handstand flows up to Goal completed; one mastery goal per attempt; pending-video lock-in; Undo (it also takes back the Kaizen mark); personal bests; reload persistence; backup export and import; mute; press states; results history with removal. Constellation: 33 paths and 169 nodes render; a real tap opens the right panel; a real drag pans; zoom and recenter work; locked paths explain what opens them; logging from the panel and from the strip both work.
 

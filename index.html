@@ -177,7 +177,7 @@ button.last.is-pressed .more{transform:scale(.92);filter:brightness(1.4);transit
 .hint{color:var(--faint);font-size:12px;margin-top:10px;text-align:center}
 
 /* toast + overlays */
-.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 18px);transform:translate(-50%,140%);z-index:30;
+.toast{position:fixed;left:50%;width:max-content;bottom:calc(var(--safe-b) + 18px);transform:translate(-50%,140%);z-index:30;
   display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;border-radius:16px;background:#232838;border:1px solid var(--line);
   box-shadow:0 12px 30px rgba(0,0,0,.5);font-weight:650;max-width:calc(100% - 32px);transition:transform .35s var(--spring)}
 .toast.show{transform:translate(-50%,0)}
@@ -238,7 +238,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   background:radial-gradient(55% 50% at 50% 50%,#22162c 0%,#11131d 62%,#0b0d12 100%)}
 .sky.glow{animation:skyglow 1.1s var(--ease)}
 @keyframes skyglow{35%{box-shadow:inset 0 0 80px -10px rgba(255,209,102,.35)}}
-.stars{position:absolute;inset:-40%;pointer-events:none;will-change:transform}
+.stars{position:absolute;inset:-40% -80%;pointer-events:none;will-change:transform}
 #stars1{opacity:.55;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(1.4px 1.4px at 150px 60px,#fff,transparent);background-size:180px 180px}
 #stars2{opacity:.5;background-image:radial-gradient(1.6px 1.6px at 40px 60px,#ffd2a8,transparent),radial-gradient(2px 2px at 130px 150px,#a8d8ff,transparent);background-size:240px 240px}
 #tree{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -301,8 +301,10 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .sugg-dot{fill:none;stroke:#ffd166;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:2 3;pointer-events:none}
 #tree{z-index:1}
 .recenter,.zoom-hint{z-index:2}
-#stars1{animation:twinkle 3.8s ease-in-out infinite alternate}
-#stars2{animation:twinkle 5.2s ease-in-out infinite alternate-reverse}
+#stars1{animation:twinkle 3.8s ease-in-out infinite alternate,drift1 140s linear infinite}
+#stars2{animation:twinkle 5.2s ease-in-out infinite alternate-reverse,drift2 80s linear infinite}
+@keyframes drift1{to{translate:-180px 0}}
+@keyframes drift2{to{translate:-240px 0}}
 @keyframes twinkle{from{opacity:.25}to{opacity:.75}}
 .shoot{position:absolute;z-index:0;width:130px;height:2px;border-radius:2px;pointer-events:none;opacity:0;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.9));transform:rotate(24deg);transform-origin:right center}
@@ -383,53 +385,79 @@ header .grow{display:none}
   text-shadow:0 2px 12px rgba(255,209,102,.6),0 1px 0 #000;animation:xprise 1.4s var(--ease) forwards}
 @keyframes xprise{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
 @media (prefers-reduced-motion:reduce){.xpf{animation:none;opacity:1}}
-/* ---------- winding trail view ---------- */
-.trail{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;overflow:hidden;
-  background:radial-gradient(130% 70% at 50% 108%,#2a1622 0%,#141220 45%,#0b0d12 80%);
-  opacity:0;pointer-events:none;transform:scale(.25);transform-origin:var(--ox,50%) var(--oy,50%);
-  transition:transform .6s var(--ease),opacity .35s var(--ease)}
-.trail.open{opacity:1;transform:none;pointer-events:auto}
-.tr-stars{position:absolute;inset:-20% -10%;pointer-events:none;opacity:.55;will-change:transform;
-  background-image:radial-gradient(1px 1px at 30px 40px,#fff,transparent),radial-gradient(1.3px 1.3px at 120px 90px,#fff,transparent),radial-gradient(1px 1px at 200px 160px,#fff,transparent);background-size:230px 200px}
-.tr-stars.s2{opacity:.45;background-image:radial-gradient(2px 2px at 60px 80px,#ffcfa0,transparent),radial-gradient(1.8px 1.8px at 170px 20px,#a8d8ff,transparent);background-size:260px 300px}
-.tr-head{position:relative;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(var(--safe-t) + 10px) 16px 8px;max-width:640px;width:100%;margin:0 auto}
+/* ---------- winding trail view: a 3D road you travel along ---------- */
+.trail{position:fixed;inset:0;z-index:18;overflow:hidden;
+  background:radial-gradient(120% 55% at 50% 0%,color-mix(in srgb,var(--accent) 18%,#151222) 0%,#11101b 42%,#0b0d12 78%);
+  opacity:0;pointer-events:none;transform:scale(.3);transform-origin:var(--ox,50%) var(--oy,50%);
+  transition:transform .5s var(--ease),opacity .32s var(--ease)}
+.trail.open{opacity:1;transform:none;pointer-events:auto;transition:transform 1s cubic-bezier(.16,1,.3,1) .12s,opacity .5s ease .12s}
+.tr-stars{position:absolute;inset:-20% -70%;pointer-events:none;opacity:.55;will-change:transform;
+  background-image:radial-gradient(1px 1px at 30px 40px,#fff,transparent),radial-gradient(1.3px 1.3px at 120px 90px,#fff,transparent),radial-gradient(1px 1px at 200px 160px,#fff,transparent);background-size:230px 200px;
+  animation:drift3 150s linear infinite}
+.tr-stars.s2{opacity:.45;background-image:radial-gradient(2px 2px at 60px 80px,#ffcfa0,transparent),radial-gradient(1.8px 1.8px at 170px 20px,#a8d8ff,transparent);background-size:260px 300px;animation:drift4 90s linear infinite}
+@keyframes drift3{to{translate:-230px 0}}
+@keyframes drift4{to{translate:-260px 0}}
+.tr-head{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:12px;
+  padding:calc(var(--safe-t) + 10px) max(16px,calc(50% - 304px)) 28px;background:linear-gradient(#0b0d12 35%,rgba(11,13,18,.7) 70%,transparent)}
 .tr-title{flex:1;min-width:0}
 .tr-sec{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--accent)}
 .tr-title h2{margin:0;font-size:24px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tr-scroll{position:relative;z-index:2;flex:1;overflow-y:auto;overscroll-behavior:contain;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 60px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,transparent 0,#000 60px,#000 calc(100% - 30px),transparent)}
-.tr-track{position:relative;max-width:560px;margin:0 auto}
-.tr-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.tr-scroll{position:absolute;inset:0;z-index:2;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--safe-t) + 40px),#000 calc(var(--safe-t) + 190px));mask-image:linear-gradient(to bottom,transparent calc(var(--safe-t) + 40px),#000 calc(var(--safe-t) + 190px))}
+.tr-stage{position:sticky;top:0;width:100%;overflow:hidden;perspective:700px}
+.tr-ground{position:absolute;left:-60%;width:220%;pointer-events:none;opacity:0;will-change:transform;
+  background-image:linear-gradient(color-mix(in srgb,var(--accent) 22%,transparent) 1px,transparent 1.5px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,transparent) 1px,transparent 1.5px);
+  background-size:100% 96px,96px 100%;
+  -webkit-mask-image:radial-gradient(45% 60% at 50% 78%,#000 20%,transparent 75%);mask-image:radial-gradient(45% 60% at 50% 78%,#000 20%,transparent 75%)}
+.tr-road{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .tr-flow{stroke-dasharray:2 14;animation:flow 1.4s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-32}}
-.tr-node{position:absolute;display:flex;align-items:center;gap:12px;transform:scale(var(--s,1));opacity:var(--o,1);transition:opacity .25s;will-change:transform}
+.tr-beam{animation:beam 3.2s ease-in-out infinite}
+@keyframes beam{50%{opacity:.55}}
+.tr-halo{animation:halo 2.6s ease-in-out infinite}
+@keyframes halo{50%{stroke-opacity:.35}}
+.tr-track{position:absolute;top:0;left:50%;height:0}
+.tr-spacer{width:1px}
+.tr-node{position:absolute;top:0;display:flex;align-items:center;gap:12px;will-change:transform,opacity}
 .tr-node.right{flex-direction:row}
 .tr-node.left{flex-direction:row-reverse}
-.tr-node.stack{flex-direction:column;align-items:flex-start;gap:12px}
+.tr-node.stack{flex-direction:column;align-items:flex-start;gap:14px}
 .tr-node.stack .tr-card{max-width:none}
 .tr-node.stack .tr-card .t{font-size:21px}
+.tr-node.level,.tr-node.goal{gap:22px}
+.tr-node.level.stack,.tr-node.goal.stack{gap:26px}
 .tr-med{--c:var(--accent);--c2:color-mix(in srgb,var(--accent) 55%,#000);position:relative;flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
   font-weight:900;font-size:16px;color:#0b0d12;
   background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 34%),radial-gradient(circle at 50% 62%,var(--c),var(--c2));
-  box-shadow:inset 0 -7px 12px rgba(0,0,0,.45),inset 0 3px 6px rgba(255,255,255,.35),0 12px 26px -10px var(--c),0 0 0 3px rgba(0,0,0,.4)}
+  box-shadow:inset 0 -7px 12px rgba(0,0,0,.45),inset 0 3px 6px rgba(255,255,255,.35),0 12px 26px -10px var(--c),0 0 0 3px rgba(0,0,0,.4),0 18px 18px -12px rgba(0,0,0,.8)}
 .tr-med svg{width:22px;height:22px}
-.tr-node.level .tr-med{border-radius:14px;transform:rotate(45deg)}
-.tr-node.level .tr-med>*{transform:rotate(-45deg)}
-.tr-node.goal .tr-med{flex-basis:70px;width:70px;height:70px;--c:#ffd166;--c2:#a8741a}
 .tr-node.implied .tr-med{filter:saturate(.6) brightness(.75)}
 .tr-node.pending .tr-med{--c:#ffd166;--c2:#8a6514}
 .tr-node.future .tr-med,.tr-node.locked .tr-med{--c:#1b2030;--c2:#0e1119;color:var(--faint);
   box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),inset 0 2px 4px rgba(255,255,255,.08),0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
 .tr-node.locked .tr-med{box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),0 0 0 2px #3a4258}
-.tr-node.goal.future .tr-med{box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),0 0 0 2px #8a6514,0 0 30px -6px rgba(255,209,102,.4)}
+/* level-ups and the goal are milestones: gold diamonds and crests you can see from far away */
+.tr-node.level .tr-med{flex-basis:56px;width:56px;height:56px;border-radius:15px;transform:rotate(45deg);font-size:17px;
+  --c:color-mix(in srgb,var(--accent) 65%,#ffd166);--c2:color-mix(in srgb,var(--accent) 45%,#000);
+  box-shadow:inset 0 -7px 12px rgba(0,0,0,.45),inset 0 3px 6px rgba(255,255,255,.35),0 0 0 2.5px #ffd166,0 0 30px -2px rgba(255,209,102,.65)}
+.tr-node.level .tr-med>*{transform:rotate(-45deg)}
+.tr-node.level.done .tr-med,.tr-node.level.implied .tr-med{--c:#ffe08a;--c2:#b07a12;color:#3a2600;filter:none}
+.tr-node.level.future .tr-med,.tr-node.level.locked .tr-med{--c:#3a2f14;--c2:#141008;color:#ffd166;
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),inset 0 2px 4px rgba(255,236,170,.18),0 0 0 2px #c79a34,0 0 28px -4px rgba(255,209,102,.55)}
+.tr-node.goal .tr-med{flex-basis:74px;width:74px;height:74px;--c:#ffd166;--c2:#a8741a;
+  box-shadow:inset 0 -8px 14px rgba(0,0,0,.4),inset 0 3px 7px rgba(255,255,255,.45),0 0 0 3px #ffe9a8,0 0 44px 0 rgba(255,209,102,.6)}
+.tr-node.goal .tr-med svg{width:32px;height:32px}
+.tr-node.goal.future .tr-med,.tr-node.goal.locked .tr-med{--c:#3a2f14;--c2:#141008;color:#ffd166;
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.5),0 0 0 2.5px #c79a34,0 0 40px -4px rgba(255,209,102,.55)}
 .tr-node.cur .tr-med{flex-basis:66px;width:66px;height:66px;--c:#fff;--c2:var(--accent);font-size:20px}
 .tr-node.cur .tr-med::after{content:"";position:absolute;inset:-8px;border-radius:inherit;border:2px solid var(--accent);animation:npulse 1.8s ease-out infinite}
-.tr-card{min-width:0;max-width:min(64%,300px);padding:10px 12px;border-radius:16px;background:rgba(20,24,34,.84);border:1px solid var(--line);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 14px 30px -18px #000}
+.tr-node.level.cur .tr-med,.tr-node.goal.cur .tr-med{--c:#fff2c4;--c2:#d99a1e;color:#3a2600}
+.tr-node.level.cur .tr-med::after,.tr-node.goal.cur .tr-med::after{border-color:#ffd166}
+.tr-card{position:relative;min-width:0;max-width:min(64%,300px);padding:10px 12px;border-radius:16px;background:rgba(18,21,31,.93);border:1px solid var(--line);
+  box-shadow:0 14px 30px -18px #000}
 .tr-node.cur .tr-card{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent),0 18px 40px -16px color-mix(in srgb,var(--accent) 50%,#000)}
 .tr-card .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--faint)}
-.tr-node.cur .tr-card .k,.tr-node.level .tr-card .k{color:var(--accent)}
-.tr-node.goal .tr-card .k{color:var(--goal)}
+.tr-node.cur .tr-card .k{color:var(--accent)}
 .tr-card .t{font-size:16px;font-weight:800;line-height:1.25}
 .tr-node.cur .tr-card .t{font-size:19px}
 .tr-card .e{font-size:12.5px;color:var(--muted);margin-top:2px}
@@ -437,13 +465,33 @@ header .grow{display:none}
 .tr-card .e.wait{color:var(--pending)}
 .tr-card .chips{margin-top:8px}
 .tr-card .v-btn{margin-top:8px;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--pending);color:#1b1404;font-weight:800}
-.tr-node.future.far{--o:.55}
-.tr-foot{position:relative;z-index:3;padding:10px 16px calc(var(--safe-b) + 12px);max-width:640px;width:100%;margin:0 auto;display:flex;gap:10px;align-items:center;
-  background:linear-gradient(transparent,#0b0d12 35%)}
+.tr-node.level .tr-card,.tr-node.goal .tr-card{overflow:hidden;padding:11px 14px 12px;
+  background:linear-gradient(160deg,rgba(52,40,14,.96),rgba(20,21,31,.96) 70%) padding-box,linear-gradient(135deg,#ffe9a8,#d99a1e 40%,color-mix(in srgb,var(--accent) 60%,#ffd166) 75%,#8a6514) border-box;
+  border:1.5px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 18px 44px -14px rgba(255,170,50,.5)}
+.tr-node.goal .tr-card{box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 50px -10px rgba(255,209,102,.6),0 22px 50px -14px rgba(255,170,50,.6)}
+.tr-node.level .tr-card .k,.tr-node.goal .tr-card .k{display:flex;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.16em;color:#ffd166}
+.tr-node.level .tr-card .k i,.tr-node.goal .tr-card .k i{width:9px;height:9px;flex:0 0 9px;background:#ffd166;transform:rotate(45deg);border-radius:2px;box-shadow:0 0 10px #ffd166}
+.tr-card .xp{margin-left:auto;padding:2px 8px;border-radius:99px;background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.45);color:#ffe3a3;font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.tr-card .xp.got{background:#ffd166;border-color:#ffd166;color:#2a1c00}
+.tr-node.level .tr-card .t{font-size:18px;margin-top:2px}
+.tr-node.goal .tr-card .t{font-size:21px;margin-top:2px}
+.tr-node.level .tr-card .why,.tr-node.goal .tr-card .why{font-size:12px;color:#e8cf95;margin-top:3px;font-weight:650}
+.tr-node.level:not(.done):not(.implied) .tr-card::after,.tr-node.goal:not(.done) .tr-card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,236,180,.2) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{55%,100%{transform:translateX(120%)}}
+.tr-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:26px max(16px,calc(50% - 304px)) calc(var(--safe-b) + 12px);display:flex;gap:10px;align-items:center;
+  background:linear-gradient(transparent,rgba(11,13,18,.85) 30%,#0b0d12 60%)}
 .tr-foot .log-btn{margin:0;flex:1}
 .tr-foot .hist-btn{min-height:56px;padding:0 16px;border-radius:18px;border:1px solid var(--line);background:#1a1f2b;font-weight:750}
 .tr-foot .note{margin:0;flex:1}
-@media (prefers-reduced-motion:reduce){.trail{transform:none}}
+/* warp streaks when you dive from the tree into a path */
+.warp{position:absolute;left:var(--wx,50%);top:var(--wy,50%);width:1500px;height:1500px;margin:-750px 0 0 -750px;pointer-events:none;z-index:3;opacity:0;
+  background:repeating-conic-gradient(from 3deg,transparent 0 4.2deg,color-mix(in srgb,var(--wc,#fff) 55%,#fff) 4.5deg,transparent 5deg 9.7deg),repeating-conic-gradient(from 0deg,transparent 0 6.6deg,rgba(255,255,255,.7) 6.8deg,transparent 7.1deg 13deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 5%,#000 16%,rgba(0,0,0,.6) 34%,transparent 58%);mask-image:radial-gradient(circle,transparent 5%,#000 16%,rgba(0,0,0,.6) 34%,transparent 58%)}
+.warp.go{animation:warp 1s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes warp{0%{opacity:0;transform:scale(.15) rotate(0)}35%{opacity:.9}100%{opacity:0;transform:scale(1.7) rotate(6deg)}}
+.sky.dive #tree{transform:perspective(560px) rotateX(46deg) scale(1.12)!important;transition:transform .9s cubic-bezier(.5,0,.2,1)!important}
+@media (prefers-reduced-motion:reduce){.trail{transform:none}.tr-stars,.tr-beam,.tr-halo,.tr-node .tr-card::after{animation:none!important}.warp{display:none}.sky.dive #tree{transform:none!important}}
 @media (min-width:860px){
   .home{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);gap:14px}
   .kaizen{grid-column:1/-1;margin:0}
@@ -540,7 +588,14 @@ header .grow{display:none}
     <div class="tr-title"><div class="tr-sec" id="trSec"></div><h2 id="trailTitle"></h2></div>
     <span class="badge" id="trBadge"></span>
   </header>
-  <div class="tr-scroll" id="trScroll"><div class="tr-track" id="trTrack"></div></div>
+  <div class="tr-scroll" id="trScroll">
+    <div class="tr-stage" id="trStage" aria-hidden="false">
+      <div class="tr-ground" id="trGround" aria-hidden="true"></div>
+      <svg class="tr-road" id="trRoad" aria-hidden="true"></svg>
+      <div class="tr-track" id="trTrack"></div>
+    </div>
+    <div class="tr-spacer" id="trSpacer"></div>
+  </div>
   <div class="tr-foot" id="trFoot"></div>
 </section>
 <section class="sheet panel" id="panel" role="dialog" aria-modal="true" aria-label="Path" aria-hidden="true" inert>
@@ -961,6 +1016,7 @@ function whoosh(t,d,g=.06){const c=ac();if(!c)return;const n=c.sampleRate*d,b=c.
   const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;const st=c.currentTime+t;f.frequency.setValueAtTime(400,st);f.frequency.exponentialRampToValueAtTime(5000,st+d);
   const v=c.createGain();v.gain.setValueAtTime(0,st);v.gain.linearRampToValueAtTime(g,st+d*.6);v.gain.exponentialRampToValueAtTime(.0001,st+d);s.connect(f).connect(v).connect(c.destination);s.start(st)}
 const sfx={
+  fly(){whoosh(0,.95,.05);tone(180,.02,.9,'sine',.035,720);tone(360,.18,.8,'triangle',.015,1080)},
   tick(){tone(1400,0,.035,'triangle',.04)},
   tap(){tone(880,0,.06,'triangle',.06);tone(1320,.04,.07,'sine',.04)},
   pb(){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.055,.18,'triangle',.07));tone(3136,.24,.25,'sine',.03)},
@@ -1458,20 +1514,27 @@ function trailNodes(p,s){
       sub:state==='cur'?(st.base?'Any valid measurement sets your starting point':num?(x.t!=null?`Target ${fmtNum(x.t)} ${p.unit}${st.r>1?` × ${st.r}`:''}`:'Log a baseline first'):'Clear it when you can do it with good form'):'',
       log:state==='cur'?{path:p.id,stage:i}:null}})
 }
-function trailNodeHtml(n,i,x,y,W){
-  const side=n.state==='cur'?'stack':x<W/2?'right':'left';
+function trailNodeHtml(n,i,x,W){
+  // the current stage and any milestone without room beside it get the card underneath instead
+  const r0=n.tier==='goal'?37:n.tier==='level'?28:26,room=Math.max(x,W-x)-r0-(n.tier?22:12)-12;
+  const side=n.state==='cur'||(n.tier&&room<200)?'stack':x<W/2?'right':'left';
   const med=n.state==='done'?ICON.check:n.tier==='goal'?ICON.star:n.state==='lock'?ICON.lock:n.tier==='level'?`<span>L${(n.kick.match(/\d+/)||[''])[0]}</span>`:`<span>${i+1}</span>`;
   const chips=n.chips?`<div class="chips">${GOALS.map(([k,nm])=>{const c=n.chips.g[k]?'done':(k==='clean'&&n.chips.g.cleanUnv)?'pending':'';return `<span class="chip ${c}${k==='clean'?' req':''}" data-goal="${n.key}:${k}"><span class="dot"></span>${nm}</span>`}).join('')}</div>`:'';
   const ver=n.verify?`<button class="v-btn" data-verify="${n.verify[0]}" data-path="${n.verify[1]}"${n.verify[2]?` data-val="${esc(n.verify[2])}"`:''}>Video reviewed ✓</button>`:'';
   const evClass=n.state==='done'?' ok':n.state==='pending'?' wait':'';
+  // milestones carry their reward, so there is always something big to reach for
+  const got=n.state==='done'||n.state==='implied';
+  const xp=n.tier==='goal'?`<span class="xp${got?' got':''}">${got?'Completed':'+300 XP'}</span>`:n.tier==='level'?`<span class="xp${got?' got':''}">${got?'Reached':'+100 XP'}</span>`:'';
+  const kick=n.tier?`<i></i>${esc(n.tier==='goal'?'The goal':n.kick)}${xp}`:esc(n.kick);
+  const why=n.tier&&!got&&n.state!=='pending'?`<div class="why">${n.tier==='goal'?'Path complete · new branches open':'Level up · a new rank on this path'}</div>`:'';
   // every card gets exactly the room it has, so nothing runs off the screen
-  const r=n.tier==='goal'?35:26,M=12;let style,cardW,medStyle='';
-  if(side==='stack'){cardW=Math.min(W-2*M,340);const left=Math.max(M,Math.min(W-M-cardW,x-cardW/2));style=`left:${left}px;width:${cardW}px`;medStyle=` style="margin-left:${(x-left-33).toFixed(1)}px"`}
-  else if(side==='right'){cardW=W-(x+r+12)-M;style=`left:${x-r}px`}
-  else{cardW=x-r-12-M;style=`right:${W-x-r}px`}
-  return `<div class="tr-node ${side} ${n.state==="lock"?"locked":n.state} ${n.tier}" data-k="${n.key}" data-x="${x}" style="${style}"${n.state==='cur'?` data-cur="${trailPath}"`:''}>
+  const r=n.state==='cur'?33:n.tier==='goal'?37:n.tier==='level'?28:26,G=n.tier?22:12,M=12;let style,cardW,medStyle='';
+  if(side==='stack'){cardW=Math.min(W-2*M,n.state==='cur'?340:300);const left=Math.max(M,Math.min(W-M-cardW,x-cardW/2));style=`left:${left}px;width:${cardW}px`;medStyle=` style="margin-left:${(x-left-r).toFixed(1)}px"`}
+  else if(side==='right'){cardW=W-(x+r+G)-M;style=`left:${x-r}px`}
+  else{cardW=x-r-G-M;style=`right:${W-x-r}px`}
+  return `<div class="tr-node ${side} ${n.state==="lock"?"locked":n.state} ${n.tier}" data-k="${n.key}" style="${style}"${n.state==='cur'?` data-cur="${trailPath}"`:''}>
     <div class="tr-med"${medStyle}>${med}</div>
-    <div class="tr-card" style="max-width:${Math.max(120,cardW).toFixed(0)}px${side==='stack'?';width:100%':''}"><div class="k">${esc(n.kick)}</div><div class="t">${esc(n.title)}</div>${n.sub?`<div class="e">${esc(n.sub)}</div>`:''}${n.evid?`<div class="e${evClass}">${esc(n.evid)}</div>`:''}${chips}${ver}</div>
+    <div class="tr-card" style="max-width:${Math.max(120,cardW).toFixed(0)}px${side==='stack'?';width:100%':''}"><div class="k">${kick}</div><div class="t">${esc(n.title)}</div>${why}${n.sub?`<div class="e">${esc(n.sub)}</div>`:''}${n.evid?`<div class="e${evClass}">${esc(n.evid)}</div>`:''}${chips}${ver}</div>
   </div>`;
 }
 function trailFoot(p,s,cn){
@@ -1492,76 +1555,140 @@ function passGate(id){const q=pathById(id);if(!confirm(`Gate test for ${q.name}:
   celebrate(before,after,id,null,()=>{delete DB.gates[id];persist();render()})}
 function setFocus(id){const q=pathById(id);DB.focus=DB.focus||{};DB.focus[q.parent]=id;persist();render();sfx.pb();haptic('stage');toast(`Focus set: ${q.name}`);
   const r=document.querySelector(`[data-path="${id}"]`);if(r&&!trailPath){const b=r.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,40,[q.color,'#fff'],{speed:7,life:50})}}
+/* ---------- the trail as a 3D road ----------
+   The road lies on a ground plane tilted away from you; stages stand on it facing you.
+   Everything is projected here each frame, so the road, the beams and the cards always line up. */
+const TH=42*Math.PI/180,TRK={th:TH,vth:0,thT:TH,th0:TH,entry:0,exit:0,raf:0,nodes:[],smp:[],fx:[],litS:-1,focusI:0,W:0,H:0,vw:0,vh:0,cy:0,oy:0,d:700};
+const c01=v=>v<0?0:v>1?1:v,eOut=k=>1-Math.pow(1-k,3),eIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,eBack=k=>{const c=1.45;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
 function fillTrail(id,s,jump){
   const p=pathById(id),nodes=trailNodes(p,s),sc=$('trScroll');
-  const W=Math.min(560,sc.clientWidth||innerWidth),PT=40,PB=60;
-  const xs=nodes.map((n,i)=>W*(.5+.31*Math.sin(i*1.1+.4)));
-  // pass 1: render to measure each node; pass 2: stack them so no card overlaps its neighbour
-  const track=$('trTrack');track.style.width=W+'px';
-  track.innerHTML=nodes.map((n,i)=>trailNodeHtml(n,i,xs[i],0,W)).join('');
+  const vw=sc.clientWidth||innerWidth,vh=sc.clientHeight||innerHeight,W=Math.min(560,vw);
+  const cy=Math.round(vh*.6),PT=Math.round(cy-40),PB=Math.round(vh-cy-30);
+  const xs=nodes.map((n,i)=>W*(.5+.3*Math.sin(i*1.1+.4)));
+  const track=$('trTrack');track.style.width=W+'px';track.style.marginLeft=(-W/2)+'px';
+  track.innerHTML=nodes.map((n,i)=>trailNodeHtml(n,i,xs[i],W)).join('');
   const els=[...track.querySelectorAll('.tr-node')];
-  const hs=els.map(e=>e.offsetHeight),an=els.map((e,i)=>nodes[i].state==='cur'?33:hs[i]/2);
-  const gap=i=>Math.max(108,an[i]+hs[i+1]-an[i+1]+16);
-  let H=PT+PB+an[0]+(hs[nodes.length-1]-an[nodes.length-1]);for(let i=0;i<nodes.length-1;i++)H+=gap(i);
-  const pts=[];let y=H-PB-(hs[0]-an[0]);
-  nodes.forEach((n,i)=>{if(i)y-=gap(i-1);pts.push([xs[i],y])});
-  els.forEach((e,i)=>{e.style.top=(pts[i][1]-an[i])+'px';e.dataset.y=pts[i][1];
-    e.style.transformOrigin=e.classList.contains('stack')?`${xs[i]-parseFloat(e.style.left)}px 33px`:e.classList.contains('right')?'26px 50%':'calc(100% - 26px) 50%'});
-  const seg=(a,b)=>`C${a[0].toFixed(1)} ${(a[1]-(a[1]-b[1])*.5).toFixed(1)} ${b[0].toFixed(1)} ${(b[1]+(a[1]-b[1])*.5).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+  const geo=els.map(e=>{const m=e.querySelector('.tr-med');return {h:e.offsetHeight,L:e.offsetLeft,ax:m.offsetLeft+m.offsetWidth/2,ay:m.offsetTop+m.offsetHeight/2}});
+  // spacing on the ground: the tilt shortens distances, so leave enough room that no card covers its neighbour
+  const gap=i=>Math.max(130,(geo[i].ay+geo[i+1].h-geo[i+1].ay+18)*1.38);
+  let H=PT+PB;for(let i=0;i<nodes.length-1;i++)H+=gap(i);
+  const pts=[];let y=H-PB;nodes.forEach((n,i)=>{if(i)y-=gap(i-1);pts.push([xs[i],y])});
   const curI=nodes.findIndex(n=>n.state==='cur');
-  let litI=curI>=0?curI:-1;if(litI<0)nodes.forEach((n,i)=>{if(['done','implied','pending'].includes(n.state))litI=i});
-  const start=[pts[0][0],H];
-  let full=`M${start[0].toFixed(1)} ${start[1]} L${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=1;i<pts.length;i++)full+=seg(pts[i-1],pts[i]);
-  let lit=`M${start[0].toFixed(1)} ${start[1]} L${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=1;i<=litI;i++)lit+=seg(pts[i-1],pts[i]);
-  const col=p.color;
-  const svg=`<svg class="tr-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <path d="${full}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"/>
-    <path d="${full}" fill="none" stroke="${col}" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
-    ${litI>=0?`<path d="${lit}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" filter="url(#trGlow)"/><path class="tr-flow" d="${lit}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round"/>`:''}
-    <defs><filter id="trGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`;
-  track.style.height=H+'px';track.insertAdjacentHTML('afterbegin',svg);
+  let litI=curI;if(litI<0)nodes.forEach((n,i)=>{if(['done','implied','pending'].includes(n.state))litI=i});
+  TRK.nodes=els.map((e,i)=>{e.style.transformOrigin=`${geo[i].ax.toFixed(1)}px ${geo[i].ay.toFixed(1)}px`;e.style.zIndex=300-i;
+    return {el:e,i,x:xs[i],y:pts[i][1],L:geo[i].L,ax:geo[i].ax,ay:geo[i].ay,st:nodes[i].state,tier:nodes[i].tier}});
+  // the road's centre line, sampled bottom to top, with ground normals for its width
+  const smp=[],nodeS=[];const add=(x,y)=>smp.push([x,y]);
+  for(let k=0;k<8;k++)add(pts[0][0],H+80-(H+80-pts[0][1])*k/8);
+  nodeS.push(smp.length);add(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a[1]-b[1])*.5;
+    for(let k=1;k<=16;k++){const t=k/16,u=1-t;add(u*u*u*a[0]+3*u*u*t*a[0]+3*u*t*t*b[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*(a[1]-m)+3*u*t*t*(b[1]+m)+t*t*t*b[1])}
+    nodeS.push(smp.length-1)}
+  for(let j=0;j<smp.length;j++){const a=smp[Math.max(0,j-1)],b=smp[Math.min(smp.length-1,j+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;smp[j].push(-dy/l,dx/l)}
+  TRK.smp=smp;TRK.litS=litI>=0?nodeS[litI]:-1;TRK.focusI=curI>=0?curI:Math.max(0,litI);
+  Object.assign(TRK,{W,H,vw,vh,cy,oy:Math.round(vh*.16),d:Math.round(Math.max(540,vh*.78))});
+  const col=p.color,gold='#ffd166';
+  TRK.fx=TRK.nodes.filter(n=>n.tier||n.st==='cur').map(n=>({n,c:n.tier?gold:col,R:n.tier==='goal'?62:n.tier==='level'?48:44,bh:n.tier==='goal'?250:n.tier==='level'?170:120,bw:n.tier==='goal'?70:n.tier==='level'?50:40,dim:n.st==='future'||n.st==='lock'}));
+  $('trRoad').innerHTML=`<defs>
+      <linearGradient id="bmG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${gold}" stop-opacity=".75"/><stop offset=".45" stop-color="${gold}" stop-opacity=".22"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></linearGradient>
+      <linearGradient id="bmA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${col}" stop-opacity=".7"/><stop offset=".5" stop-color="${col}" stop-opacity=".18"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient>
+      <radialGradient id="hlG"><stop offset=".35" stop-color="${gold}" stop-opacity="0"/><stop offset="1" stop-color="${gold}" stop-opacity=".35"/></radialGradient>
+      <radialGradient id="hlA"><stop offset=".35" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity=".35"/></radialGradient></defs>
+    <path id="rdBase" fill="${col}" fill-opacity=".1" stroke="${col}" stroke-opacity=".38" stroke-width="1.2" stroke-linejoin="round"/>
+    <path id="rdDots" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <path id="rdGlow" fill="${col}" fill-opacity=".28"/>
+    <path id="rdLit" fill="${col}"/>
+    <path id="rdFlow" class="tr-flow" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/>
+    ${TRK.fx.map((f,k)=>`<ellipse id="hl${k}" class="tr-halo" fill="url(#${f.c===gold?'hlG':'hlA'})" stroke="${f.c}" stroke-width="1.6" stroke-opacity="${f.dim?.35:.8}"/>`).join('')}
+    ${TRK.fx.map((f,k)=>`<rect id="bm${k}" class="tr-beam" rx="12" fill="url(#${f.c===gold?'bmG':'bmA'})" opacity="${f.dim?.45:1}"/>`).join('')}`;
+  const road=$('trRoad');road.setAttribute('width',vw);road.setAttribute('height',vh);road.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
+  const st=$('trStage');st.style.height=vh+'px';st.style.marginBottom=(-vh)+'px';st.style.perspective=TRK.d+'px';st.style.perspectiveOrigin=`50% ${TRK.oy}px`;
+  const gr=$('trGround');gr.style.top=(cy-1700)+'px';gr.style.height='2200px';gr.style.transformOrigin='50% 1700px';
+  $('trSpacer').style.height=H+'px';
   const t=$('trail');t.style.setProperty('--accent',col);
   const gs=s.g[id];
   $('trSec').textContent=p.sector.name+(p.sugg?' · suggested':'')+(gs&&gs.locked?' · locked':'')+(gs&&gs.paused?' · paused':'')+(p.parent&&DB.focus&&DB.focus[p.parent]===id?' · focus':'');$('trailTitle').textContent=p.name;
   const lv=pathLevel(id,s),doneN=nodes.filter(n=>['done','implied','pending'].includes(n.state)).length;
   $('trBadge').innerHTML=`LV <b class="num">${lv}</b><span class="of num">· ${doneN}/${nodes.length}</span>`;
-  const cn=nodes[curI];
-  $('trFoot').innerHTML=trailFoot(p,s,cn);
+  $('trFoot').innerHTML=trailFoot(p,s,nodes[curI]);
   bindCards();
   const newCur=curI>=0?nodes[curI].key:null;
-  if(jump||newCur!==trailCur){const target=curI>=0?pts[curI][1]:(litI>=0?pts[litI][1]:H-PB);
-    const top=Math.max(0,target-sc.clientHeight*.58);
+  // park the camera so the current stage and its whole card sit above the Log button
+  const fn=TRK.nodes[TRK.focusI],want=Math.min(cy,vh-$('trFoot').offsetHeight-18-(geo[TRK.focusI].h-fn.ay)*.92);
+  let lo=-1400,hi=0;const sn=Math.sin(TH),cs=Math.cos(TH),dd=TRK.d,oy=TRK.oy;
+  for(let k=0;k<32;k++){const m=(lo+hi)/2,f=dd/(dd-m*sn),yy=oy+(cy+m*cs-oy)*f;if(yy>want)hi=m;else lo=m}
+  if(jump||newCur!==trailCur){const target=pts[TRK.focusI][1],top=Math.max(0,Math.min(H-vh,target-cy-(lo+hi)/2));
     if(jump)sc.scrollTop=top;else setTimeout(()=>sc.scrollTo({top,behavior:RM.matches?'auto':'smooth'}),700)}
-  trailCur=newCur;trailDepth();
+  trailCur=newCur;trailFrame();
 }
-function trailDepth(){const sc=$('trScroll'),vh=sc.clientHeight||1,mid=sc.scrollTop+vh*.52;
-  sc.querySelectorAll('.tr-node').forEach(el=>{const d=Math.min(1,Math.abs(+el.dataset.y-mid)/(vh*.8));
-    el.style.setProperty('--s',(1-d*.18).toFixed(3));if(el.classList.contains('future')||el.classList.contains("locked"))el.style.setProperty('--o',(1-d*.55).toFixed(2))});
-  const k=sc.scrollTop;$('trStars1').style.transform=`translateY(${-k*.12}px)`;$('trStars2').style.transform=`translateY(${-k*.3}px)`}
-let tdRaf=0;$('trScroll').addEventListener('scroll',()=>{if(!tdRaf)tdRaf=requestAnimationFrame(()=>{tdRaf=0;trailDepth()})},{passive:true});
-// 3D: the trail leans back while you scroll, like a road tilting away, and settles when you stop
+function trailFrame(now=performance.now()){
+  const T=TRK,sc=$('trScroll');if(!T.nodes.length)return false;let anim=false;
+  if(RM.matches)T.th=TH;
+  else if(T.exit){const k=c01((now-T.exit)/420);T.th=T.th0*(1-eOut(k));anim=k<1}
+  else if(T.entry&&now-T.entry<1250){T.th=TH*eIO(c01((now-T.entry-80)/950));T.vth=0;anim=true}
+  else{T.vth+=(T.thT-T.th)*.09;T.vth*=.8;T.th+=T.vth;if(Math.abs(T.thT-T.th)>.0004||Math.abs(T.vth)>.0004)anim=true;else T.th=T.thT}
+  const ek=!RM.matches&&T.entry?c01((now-T.entry)/1250):1;
+  // the camera starts further back on the road and travels forward to where you are
+  const top=sc.scrollTop+(1-eOut(ek))*T.vh*.6,s=Math.sin(T.th),c=Math.cos(T.th),d=T.d,cy=T.cy,oy=T.oy,ox=T.W/2,off=(T.vw-T.W)/2;
+  const P=(x,y)=>{const rel=y-top-cy,f=rel<0?d/(d-rel*s):1;return [ox+(x-ox)*f,oy+(cy+rel*c-oy)*f,f]};
+  for(const n of T.nodes){const [x,y,f]=P(n.x,n.y);let a=1;
+    if(ek<1){a=c01((now-T.entry-260-Math.abs(n.i-T.focusI)*80)/460);anim=true}
+    const fog=c01((f-.4)/.3),o=a*fog*(n.st==='future'&&!n.tier?.85:n.st==='lock'?.75:1),k=f*(.5+.5*eBack(a));
+    n.el.style.transform=`translate3d(${(x-n.L-n.ax).toFixed(1)}px,${(y-n.ay+(1-a)*34).toFixed(1)}px,0) scale(${k.toFixed(3)})`;
+    n.el.style.opacity=o.toFixed(3);n.el.style.visibility=o<.02||y<-260||y>T.vh+260?'hidden':'';
+    n.sx=x+off;n.sy=y;n.f=f;n.a=a;n.o=fog}
+  // the road: a ribbon with real width, so it narrows as it runs away from you
+  const N=T.smp.length,lim=ek<1?Math.floor(eOut(c01((now-T.entry)/1000))*(N-1)):N-1;
+  const pr=[];let j0=-1,j1=-1;
+  for(let j=0;j<=lim;j++){const q=T.smp[j],rel=q[1]-top-cy;if(rel>T.vh-cy+120)continue;if(rel<-1900)break;
+    const C=P(q[0],q[1]),D=P(q[0]+q[2],q[1]+q[3]);pr[j]=[C[0]+off,C[1],D[0]-C[0],D[1]-C[1]];if(j0<0)j0=j;j1=j}
+  const rib=(a,b,w)=>{if(a<0||b<=a)return '';let L='',R='';for(let j=a;j<=b;j++){const q=pr[j];if(!q)continue;L+=`L${(q[0]+q[2]*w).toFixed(1)} ${(q[1]+q[3]*w).toFixed(1)}`;R=`L${(q[0]-q[2]*w).toFixed(1)} ${(q[1]-q[3]*w).toFixed(1)}`+R}return L?'M'+L.slice(1)+R+'Z':''};
+  const line=(a,b)=>{if(a<0||b<=a)return '';let o='';for(let j=a;j<=b;j++){const q=pr[j];if(q)o+=`${o?'L':'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`}return o};
+  const lt=Math.min(j1,T.litS);
+  $('rdBase').setAttribute('d',rib(j0,j1,19));$('rdGlow').setAttribute('d',rib(j0,lt,13));$('rdLit').setAttribute('d',rib(j0,lt,5.5));
+  $('rdFlow').setAttribute('d',line(j0,lt));$('rdDots').setAttribute('d',line(Math.max(j0,T.litS),j1));
+  const sq=1-.6*s/Math.sin(TH);
+  T.fx.forEach((x,k)=>{const n=x.n,h=$('hl'+k),b=$('bm'+k);if(!h)return;const vis=n.a*n.o,f=n.f;
+    h.setAttribute('cx',n.sx.toFixed(1));h.setAttribute('cy',n.sy.toFixed(1));h.setAttribute('rx',(x.R*f).toFixed(1));h.setAttribute('ry',(x.R*f*Math.max(.3,sq)).toFixed(1));h.style.opacity=vis.toFixed(2);
+    const bw=x.bw*f,bh=x.bh*f*n.a;b.setAttribute('x',(n.sx-bw/2).toFixed(1));b.setAttribute('y',(n.sy-bh).toFixed(1));b.setAttribute('width',bw.toFixed(1));b.setAttribute('height',Math.max(0,bh).toFixed(1));b.style.opacity=vis.toFixed(2)});
+  const g=$('trGround');g.style.transform=`rotateX(${T.th.toFixed(4)}rad)`;g.style.backgroundPosition=`0 ${(-top).toFixed(1)}px`;g.style.opacity=(c01(s/Math.sin(TH))*.9).toFixed(2);
+  $('trStars1').style.transform=`translateY(${(-top*.06).toFixed(1)}px)`;$('trStars2').style.transform=`translateY(${(-top*.16).toFixed(1)}px)`;
+  return anim;
+}
+function trKick(){if(!TRK.raf)TRK.raf=requestAnimationFrame(t=>{TRK.raf=0;if(trailFrame(t))trKick()})}
+// 3D: the road tips further back while you scroll, and springs into place when you stop
 let tvY=0,tvT=0,tvTO=0;
-$('trScroll').addEventListener('scroll',()=>{if(RM.matches)return;const sc=$('trScroll'),now=performance.now(),dt=Math.max(8,now-tvT),v=(sc.scrollTop-tvY)/dt;tvY=sc.scrollTop;tvT=now;
-  const tilt=Math.max(-9,Math.min(9,v*7)),tr=$('trTrack');tr.style.transition='transform .12s linear';tr.style.transform=`perspective(1100px) rotateX(${(-tilt).toFixed(2)}deg)`;
-  clearTimeout(tvTO);tvTO=setTimeout(()=>{tr.style.transition='transform .7s cubic-bezier(.34,1.56,.64,1)';tr.style.transform=''},110)},{passive:true});
+$('trScroll').addEventListener('scroll',()=>{const sc=$('trScroll');
+  if(!RM.matches&&!TRK.exit){const now=performance.now(),dt=Math.max(8,now-tvT),v=(sc.scrollTop-tvY)/dt;tvY=sc.scrollTop;tvT=now;
+    TRK.thT=TH+Math.max(-.16,Math.min(.16,-v*.06));clearTimeout(tvTO);tvTO=setTimeout(()=>{TRK.thT=TH;trKick()},110)}
+  trKick()},{passive:true});
+addEventListener('resize',()=>{if(trailPath)fillTrail(trailPath,snapshot(),true)});
 // shooting stars cross the sky now and then
 function shootStar(){if(RM.matches||document.hidden||trailPath)return;const s=document.createElement('i');s.className='shoot';
   s.style.left=(5+Math.random()*55)+'%';s.style.top=(4+Math.random()*45)+'%';$('sky').appendChild(s);requestAnimationFrame(()=>s.classList.add('go'));setTimeout(()=>s.remove(),1500)}
 (function starLoop(){setTimeout(()=>{shootStar();starLoop()},5000+Math.random()*9000)})();
+function warp(x,y,col){const sky=$('sky'),r=sky.getBoundingClientRect(),w=document.createElement('i');w.className='warp';
+  w.style.setProperty('--wx',(x-r.left)+'px');w.style.setProperty('--wy',(y-r.top)+'px');w.style.setProperty('--wc',col);sky.appendChild(w);
+  requestAnimationFrame(()=>w.classList.add('go'));setTimeout(()=>w.remove(),1100)}
 function openTrail(id,ox,oy){
   if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel();
-  const t=$('trail');trailPath=id;trailCur=null;lastFocus=document.activeElement;
+  const t=$('trail'),p=pathById(id);trailPath=id;trailCur=null;lastFocus=document.activeElement;
   t.style.setProperty('--ox',(ox??innerWidth/2)+'px');t.style.setProperty('--oy',(oy??innerHeight/2)+'px');
   t.inert=false;t.setAttribute('aria-hidden','false');
+  // the flight: the tree tips forward and the camera dives at the path; the road then rises out of it,
+  // flat at first, tilting into 3D while the camera travels up the road to your current stage
+  TRK.exit=0;TRK.entry=RM.matches?0:performance.now()+150;TRK.th=RM.matches?TH:0;TRK.vth=0;TRK.thT=TH;
   fillTrail(id,snapshot(),true);
-  // camera: dive into the tree toward the tapped point while the trail grows out of it
-  if(ox!=null&&!RM.matches){const u=toUser(ox,oy),wx=(u.x-view.x)/view.s,wy=(u.y-view.y)/view.s;tweenView({s:3.2,x:u.x-wx*3.2,y:u.y-wy*3.2},520)}
-  let shown=false;const show=()=>{if(shown)return;shown=true;t.classList.add('open');fillTrail(id,snapshot(),true)};
-  requestAnimationFrame(show);setTimeout(show,40);
-  whoosh(0,.45,.035);haptic('press');setTimeout(()=>$('trBack').focus({preventScroll:true}),80);
+  if(ox!=null&&!RM.matches){const u=toUser(ox,oy),wx=(u.x-view.x)/view.s,wy=(u.y-view.y)/view.s;tweenView({s:3.6,x:u.x-wx*3.6,y:u.y-wy*3.6},850);
+    const tr=$('tree'),r=tr.getBoundingClientRect();tr.style.transformOrigin=`${ox-r.left}px ${oy-r.top}px`;$('sky').classList.add('dive');
+    warp(ox,oy,p.color);burst(ox,oy,26,[p.color,'#fff'],{speed:10,grav:0,life:32,size:2.4})}
+  requestAnimationFrame(()=>{t.classList.add('open');trKick()});
+  sfx.fly();haptic('press');setTimeout(()=>$('trBack').focus({preventScroll:true}),80);
 }
 function closeTrail(){const t=$('trail');t.classList.remove('open');t.setAttribute('aria-hidden','true');trailPath=null;
-  tweenView({s:1,x:0,y:0},480);setTimeout(()=>{if(!trailPath)t.inert=true},450);
+  TRK.th0=TRK.th;TRK.exit=performance.now();TRK.entry=0;trKick();
+  const tr=$('tree');tr.style.transition='transform .75s cubic-bezier(.2,.8,.2,1)';tr.style.transform='';$('sky').classList.remove('dive');
+  tweenView({s:1,x:0,y:0},560);whoosh(0,.4,.03);setTimeout(()=>{if(!trailPath)t.inert=true},500);
   if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 $('trBack').onclick=closeTrail;
 
