@@ -501,6 +501,14 @@ header .grow{display:none}
 .tr-foot .log-btn{margin:0;flex:1}
 .tr-foot .hist-btn{min-height:56px;padding:0 16px;border-radius:18px;border:1px solid var(--line);background:#1a1f2b;font-weight:750}
 .tr-foot .note{margin:0;flex:1}
+.tr-pull{position:absolute;left:50%;z-index:3;transform:translateX(-50%);opacity:0;pointer-events:none;white-space:nowrap;
+  padding:6px 12px 6px 30px;border-radius:99px;font-size:12.5px;font-weight:700;color:var(--muted);background:rgba(14,16,24,.85);border:1px solid var(--line);transition:color .2s,border-color .2s}
+.tr-pull::before{content:"";position:absolute;left:12px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.tr-pull.ready{color:#fff;border-color:var(--accent)}
+.tr-side{position:absolute;top:50%;z-index:3;width:44px;height:64px;margin-top:-32px;display:none;place-items:center;border-radius:14px;border:1px solid var(--line);background:rgba(20,24,34,.7);color:var(--muted);opacity:0}
+.tr-side svg{width:20px;height:20px}
+.tr-side.l{left:max(12px,calc(50% - 360px))}.tr-side.r{right:max(12px,calc(50% - 360px))}
+@media (min-width:700px) and (hover:hover){.tr-side{display:grid}}
 .path.away{opacity:0}
 #world{transition:opacity .75s ease}
 .sky.travel #world{opacity:0;transition:opacity .7s ease-in .1s}
@@ -612,6 +620,9 @@ header .grow{display:none}
     </div>
     <div class="tr-spacer" id="trSpacer"></div>
   </div>
+  <div class="tr-pull" id="trPull" aria-hidden="true">Keep pulling to return to the overview</div>
+  <button class="tr-side l" id="trPrev" aria-label="Previous path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="tr-side r" id="trNext" aria-label="Next path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="tr-foot" id="trFoot"></div>
 </section>
 <section class="sheet panel" id="panel" role="dialog" aria-modal="true" aria-label="Path" aria-hidden="true" inert>
@@ -1673,11 +1684,13 @@ function fillTrail(id,s,jump){
   $('trSpacer').style.height=H+'px';
   const t=$('trail');t.style.setProperty('--accent',col);
   const gs=s.g[id];
-  $('trSec').textContent=(p.parent?`${pathById(p.parent).name} branch`:p.sector.name)+(p.sugg?' · suggested':'')+(gs&&gs.locked?' · locked':'')+(gs&&gs.paused?' · paused':'')+(p.parent&&DB.focus&&DB.focus[p.parent]===id?' · focus':'');$('trailTitle').textContent=p.name;
+  const sib=siblings(id),si=sib.findIndex(q=>q.id===id);
+  $('trPrev').setAttribute('aria-label',`Previous: ${sib[(si-1+sib.length)%sib.length].name}`);$('trNext').setAttribute('aria-label',`Next: ${sib[(si+1)%sib.length].name}`);
+  $('trSec').textContent=(p.parent?`${pathById(p.parent).name} branch`:p.sector.name)+(sib.length>1?` · ${si+1}/${sib.length}`:'')+(p.sugg?' · suggested':'')+(gs&&gs.locked?' · locked':'')+(gs&&gs.paused?' · paused':'')+(p.parent&&DB.focus&&DB.focus[p.parent]===id?' · focus':'');$('trailTitle').textContent=p.name;
   const lv=pathLevel(id,s),doneN=maj.filter(n=>['done','implied','pending'].includes(n.state)).length;
   $('trBadge').innerHTML=`LV <b class="num">${lv}</b><span class="of num">· ${doneN}/${maj.length}</span>`;
   $('trBack').setAttribute('aria-label',TRK.back?`Back to ${pathById(TRK.back).name}`:'Back to the tree');
-  $('trFoot').innerHTML=trailFoot(p,s,maj.find(n=>n.state==='cur'));
+  $('trFoot').innerHTML=trailFoot(p,s,maj.find(n=>n.state==='cur'));$('trPull').style.bottom=($('trFoot').offsetHeight+4)+'px';
   bindCards();
   track.querySelectorAll('[data-branch]').forEach(b=>{const go=()=>{const r=b.querySelector('.tr-med').getBoundingClientRect();openTrail(b.dataset.branch,r.left+r.width/2,r.top+r.height/2,{fromTrail:true,back:id})};
     b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
@@ -1743,7 +1756,8 @@ function trailFrame(now=performance.now()){
     const bw=x.bw*f,bh=x.bh*f*fxo;b.setAttribute('x',(n.sx-bw/2).toFixed(1));b.setAttribute('y',(n.sy-bh).toFixed(1));b.setAttribute('width',bw.toFixed(1));b.setAttribute('height',Math.max(0,bh).toFixed(1));b.style.opacity=vis.toFixed(2)});
   // space around you: the trail's sky fades in as you arrive, and its stars and dust move at different depths
   $('trBg').style.opacity=(T.bgKeep?1:c01((m-.08)/.6)).toFixed(3);
-  const ui=(T.bgKeep?1:c01((m-.6)/.4)).toFixed(3);$('trHead').style.opacity=ui;$('trFoot').style.opacity=ui;
+  const ui=(T.bgKeep?1:c01((m-.6)/.4)).toFixed(3);$('trHead').style.opacity=ui;$('trFoot').style.opacity=ui;$('trPrev').style.opacity=ui;$('trNext').style.opacity=ui;
+  const near=c01(1-(sc.scrollHeight-sc.clientHeight-top)/90);$('trPull').style.opacity=(T.pulling?1:near*c01((m-.9)/.1)*.85).toFixed(2);
   $('trStars1').style.transform=`translateY(${(-top*.05).toFixed(1)}px)`;$('trStars2').style.transform=`translateY(${(-top*.14).toFixed(1)}px)`;
   $('trStars3').style.transform=`translateY(${(-top*.32).toFixed(1)}px)`;$('trNeb').style.transform=`translateY(${(-top*.09).toFixed(1)}px)`;
   return anim;
@@ -1777,12 +1791,12 @@ function openTrail(id,ox,oy,opt={}){
     // the rest of the tree rushes past as the camera moves in toward the path
     const sp=TRK.src,pts=sp?sp.node.slice(0,TRK.goalI+1):[],mx=pts.length?pts.reduce((a,q)=>a+q[0],0)/pts.length:innerWidth/2,my=pts.length?pts.reduce((a,q)=>a+q[1],0)/pts.length:innerHeight/2;
     const u=toUser(mx,my),wx=(u.x-TRK.saved.x)/TRK.saved.s,wy=(u.y-TRK.saved.y)/TRK.saved.s,ns=TRK.saved.s*2.4;
-    if(!RM.matches)tweenView({s:ns,x:u.x-wx*ns,y:u.y-wy*ns},1000)}
+    TRK.zoomV={s:ns,x:u.x-wx*ns,y:u.y-wy*ns};if(!RM.matches)tweenView(TRK.zoomV,1000)}
   trailFrame();travel(1,fromTrail?650:1000);
   sfx.fly();haptic('press');setTimeout(()=>$('trBack').focus({preventScroll:true}),80);
 }
-function closeTrail(){
-  if(TRK.back&&trailPath){const b=TRK.back;openTrail(b,innerWidth/2,innerHeight*.25,{fromTrail:true});return}
+function closeTrail(toOverview){
+  if(TRK.back&&trailPath&&toOverview!==true){const b=TRK.back;openTrail(b,innerWidth/2,innerHeight*.25,{fromTrail:true});return}
   const t=$('trail'),id=trailPath;if(!id)return;t.classList.remove('open');t.setAttribute('aria-hidden','true');trailPath=null;
   TRK.bgKeep=false;TRK.spec=treeSpec(pathById(id),TRK.saved||view);TRK.src=buildSrc(TRK.spec);
   $('sky').classList.remove('travel');if(TRK.saved)tweenView(TRK.saved,800);
@@ -1790,6 +1804,52 @@ function closeTrail(){
   whoosh(0,.4,.018);
   if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 $('trBack').onclick=closeTrail;
+/* ---------- gestures inside a path ----------
+   Scroll past the start of a path and the camera pulls back with your finger; let go far enough and you are back in the tree.
+   Swipe sideways to the neighbouring path in the same category (or the next branch), in the order they sit in the tree. */
+const siblings=id=>{const p=pathById(id);return p.parent?pathById(p.parent).branches.map(pathById):p.sector.paths.filter(q=>!q.parent)};
+const PULL=160;
+const atStart=()=>{const sc=$('trScroll');return sc.scrollTop>=sc.scrollHeight-sc.clientHeight-3};
+function pullSet(d){if(!trailPath)return;const k=c01(d/PULL),T=TRK;
+  if(!T.pulling){T.pulling=true;T.mDur=0;T.spec=treeSpec(pathById(trailPath),T.saved||view);T.src=buildSrc(T.spec);T.bgKeep=false;$('world').style.transition='none'}
+  T.m=1-k*.5;
+  if(T.saved&&T.zoomV){const a=T.saved,z=T.zoomV;view.s=a.s+(z.s-a.s)*T.m;view.x=a.x+(z.x-a.x)*T.m;view.y=a.y+(z.y-a.y)*T.m;applyView()}
+  $('world').style.opacity=c01((1-T.m)*2.2).toFixed(2);
+  const h=$('trPull');h.textContent=k>=1?'Let go to return to the overview':'Keep pulling to return to the overview';h.classList.toggle('ready',k>=1);
+  if(k>=1&&!T.pullReady){T.pullReady=true;haptic('tap')}else if(k<1)T.pullReady=false;
+  trailFrame()}
+function pullEnd(){const T=TRK;if(!T.pulling)return;const go=T.pullReady;T.pulling=false;T.pullReady=false;
+  const w=$('world');w.style.transition='';w.style.opacity='';$('trPull').classList.remove('ready');
+  if(go){closeTrail(true);return}
+  if(T.zoomV)tweenView(T.zoomV,380);travel(1,380)}
+function swipeSet(dx){const st=$('trStage');st.style.transition='none';st.style.transform=`translateX(${(dx*.55).toFixed(1)}px)`;st.style.opacity=(1-Math.min(.5,Math.abs(dx)/600)).toFixed(2)}
+function swipeEnd(dx){const st=$('trStage');if(Math.abs(dx)>70){goSide(dx<0?1:-1);return}
+  st.style.transition='transform .35s cubic-bezier(.34,1.56,.64,1),opacity .25s';st.style.transform='';st.style.opacity=''}
+function goSide(dir){if(!trailPath||TRK.mDur)return;const sib=siblings(trailPath),i=sib.findIndex(q=>q.id===trailPath),q=sib[(i+dir+sib.length)%sib.length];
+  const st=$('trStage');if(!q||q.id===trailPath){swipeEnd(0);return}
+  const W=innerWidth*.45;st.style.transition='transform .2s ease-in,opacity .2s';st.style.transform=`translateX(${-dir*W}px)`;st.style.opacity='0';
+  whoosh(0,.25,.012);haptic('tap');
+  setTimeout(()=>{if(!trailPath)return;trailPath=q.id;trailCur=null;hideInTree(q.parent?null:q.id);TRK.m=1;TRK.src=null;TRK.spec=null;
+    fillTrail(q.id,snapshot(),true);
+    st.style.transition='none';st.style.transform=`translateX(${dir*W}px)`;st.style.opacity='0';void st.offsetWidth;
+    st.style.transition='transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s';st.style.transform='';st.style.opacity=''},200)}
+(function(){const sc=$('trScroll');let tp=null;
+  sc.addEventListener('touchstart',e=>{if(e.touches.length!==1||TRK.m<1||TRK.mDur){tp=null;return}const t=e.touches[0];tp={x0:t.clientX,y0:t.clientY,mode:null,dx:0}},{passive:true});
+  sc.addEventListener('touchmove',e=>{if(!tp)return;const t=e.touches[0],dx=t.clientX-tp.x0,dy=t.clientY-tp.y0;
+    if(!tp.mode){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4)tp.mode='swipe';else if(dy<-6&&atStart()){tp.mode='pull';tp.y0=t.clientY}else if(Math.abs(dy)>10)tp.mode='scroll'}
+    else if(tp.mode==='scroll'&&dy<0&&atStart()){tp.mode='pull';tp.y0=t.clientY}
+    if(tp.mode==='pull'){e.preventDefault();pullSet(Math.max(0,tp.y0-t.clientY))}
+    else if(tp.mode==='swipe'){e.preventDefault();tp.dx=dx;swipeSet(dx)}},{passive:false});
+  const end=()=>{if(!tp)return;if(tp.mode==='pull')pullEnd();else if(tp.mode==='swipe')swipeEnd(tp.dx);tp=null};
+  sc.addEventListener('touchend',end);sc.addEventListener('touchcancel',end);
+  // trackpad and mouse wheel: the same two moves
+  let acc=0,accX=0,wTO=0;
+  sc.addEventListener('wheel',e=>{if(TRK.m<1&&!TRK.pulling)return;
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();accX+=e.deltaX;if(Math.abs(accX)>140){goSide(accX>0?1:-1);accX=0}clearTimeout(wTO);wTO=setTimeout(()=>{accX=0},250);return}
+    if(e.deltaY>0&&atStart()){e.preventDefault();acc+=e.deltaY;pullSet(acc*.6);clearTimeout(wTO);wTO=setTimeout(()=>{acc=0;pullEnd()},220)}
+    else if(TRK.pulling&&e.deltaY<0){e.preventDefault();acc=Math.max(0,acc+e.deltaY);pullSet(acc*.6)}},{passive:false});
+})();
+$('trPrev').onclick=()=>goSide(-1);$('trNext').onclick=()=>goSide(1);
 
 /* next steps: nearest quick wins plus the next step toward the nearest milestone */
 function suggestions(s){
@@ -1858,7 +1918,8 @@ $('val').addEventListener('focus',e=>e.target.select());
 $('vidChk').onchange=e=>{$('clip').hidden=!e.target.checked};
 $('saveClean').onclick=()=>save(true);$('saveNot').onclick=()=>save(false);$('saveRed').onclick=()=>save(false,'r');
 $('scrim').onclick=()=>{if(ctx)closeSheet();if(histPath)closeHist();if(panelPath)closePanel()};
-addEventListener('keydown',e=>{if(e.key==="Escape"){if(ctx)closeSheet();else if(histPath){}else if(trailPath)closeTrail();if(histPath)closeHist();if(panelPath)closePanel();$('menu').classList.remove('open');$('moment').classList.remove('show')}
+addEventListener('keydown',e=>{if(trailPath&&!ctx&&!histPath&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){goSide(e.key==='ArrowLeft'?-1:1);return}
+  if(e.key==="Escape"){if(ctx)closeSheet();else if(histPath){}else if(trailPath)closeTrail();if(histPath)closeHist();if(panelPath)closePanel();$('menu').classList.remove('open');$('moment').classList.remove('show')}
   if(ctx&&e.key==='Enter'&&document.activeElement===$('val'))save(true)});
 function muteIcon(){const m=DB.settings.muted;$('muteBtn').setAttribute('aria-pressed',String(m));$('muteBtn').setAttribute('aria-label',m?'Unmute sounds':'Mute sounds');
   $('muteBtn').innerHTML=m?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'

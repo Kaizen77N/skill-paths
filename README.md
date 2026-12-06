@@ -30,6 +30,8 @@ Data lives in the browser's localStorage on each device. Use the ••• menu 
 
 12. **Continuous travel and a path through space** (2026-12-06, later): tapping a path, the same path lifts out of the tree and stretches into the 3D trail while the tree falls away (Back reverses it). No grid; the road is a band of light among stars and nebula. Steps between stages (e.g. 6, 7 reps) light up as your best passes them. Branches are no longer on the overview; they fork from the goal inside their parent's trail. A postponed mystery challenge leaves the overview.
 
+13. **Gestures in a path**: scroll back past the start to pull the camera back to the overview; swipe sideways (or arrow keys and side buttons on a computer) to the neighbouring path in the same category.
+
 ## Tested in the in-app browser (390×844 and 1280×800)
 Pull-up and handstand flows up to Goal completed; one mastery goal per attempt; pending-video lock-in; Undo (it also takes back the Kaizen mark); personal bests; reload persistence; backup export and import; mute; press states; results history with removal. Constellation: 33 paths and 169 nodes render; a real tap opens the right panel; a real drag pans; zoom and recenter work; locked paths explain what opens them; logging from the panel and from the strip both work.
 
